@@ -35,7 +35,7 @@ class crmLead(models.Model):
 
     def create_project(self):
         """ Create a new project. Its name is a combination of lead´s name and client"""
-        ean = self.get_project_sequence()
+        ean = str(self.get_project_sequence())
         ean = re.sub("[A-Za-z]", "0", ean)
         ean = re.sub("[^0-9]", "", ean)
         ean = ean[:3]
