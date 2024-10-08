@@ -57,7 +57,7 @@ class crmLead(models.Model):
         total = (oddsum * 3) + evensum
         check = int(10 - math.ceil(total % 10.0)) % 10
         barcode = ean[:-1]+str(check)
-        sequence = self.project_type+str(self.date_sequence.year[2:])+str(self.user_id.executive_number)+barcode
+        sequence = str(self.project_type)+str(self.date_sequence.year[2:])+str(self.user_id.executive_number)+str(barcode)
         new_project = self.env['project.project'].create({
             'name': sequence,
             'project_sequence': self.get_project_sequence(),
