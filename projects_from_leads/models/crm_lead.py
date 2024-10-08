@@ -16,10 +16,10 @@ class crmLead(models.Model):
 
     project_id = fields.Many2one('project.project', string="Projects", copy=False)
     project_count = fields.Integer(string='Projects count', compute="compute_projects_count", store=True, copy=False)
-    project_type = fields.Selection(selection_add=[
+    project_type = fields.Selection([
         ('A', 'Project Engineering'),
         ('B', 'Supply, no Engineering required'),
-    ])
+    ], string="Project Type")
     date_sequence = fields.Date(
         string='Fecha de creacion secuencia',
         default=fields.Date.context_today,
