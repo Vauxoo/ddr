@@ -2,6 +2,7 @@
 # Part of UpriseCode. See LICENSE file for full copyright and licensing details.
 import math
 import re
+import datetime
 from odoo import api, fields, models, _
 
 
@@ -45,7 +46,8 @@ class crmLead(models.Model):
     def create_project(self):
         """ Create a new project. Its name is a combination of lead´s name and client"""
         barcode = self.add_zeros(self.get_project_sequence(), 3)
-        sequence = self.project_type+self.date_sequence.year[2:]+self.partner_id.executive_number+barcode
+        x = datetime.datetime.now()
+        sequence = str(self.project_type)+str(x.strftime('%y'))+str(self.user_id.executive_number)+str(barcode)
         new_project = self.env['project.project'].create({
             'name': sequence,
             'project_sequence': self.get_project_sequence(),
