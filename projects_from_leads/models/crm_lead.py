@@ -63,7 +63,7 @@ class crmLead(models.Model):
             "type": "ir.actions.act_window",
             "res_model": "project.project",
             "view_mode": "tree,form",
-            "domain": [('id', 'in', self.project_id.id)],
+            "domain": [('id', '=', self.project_id.id)],
         }
 
     @api.depends('project_id')
