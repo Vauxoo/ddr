@@ -2,7 +2,6 @@
 # Part of UpriseCode. See LICENSE file for full copyright and licensing details.
 import math
 import re
-import datetime
 from odoo import api, fields, models, _
 
 
@@ -34,32 +33,19 @@ class crmLead(models.Model):
             return 1
         return max_sequence + 1
 
+    def add_zeros(self, number, digit_count):
+        # Convert the number to a string
+        number_str = str(number)
+        # Check if the number has fewer digits than the desired count
+        if len(number_str) < digit_count:
+            # Add the zeros using format
+            number_str = '{:0>{}}'.format(number_str, digit_count)
+        return number_str
+
     def create_project(self):
         """ Create a new project. Its name is a combination of lead´s name and client"""
-        ean = str(self.get_project_sequence())
-        ean = re.sub("[A-Za-z]", "0", ean)
-        ean = re.sub("[^0-9]", "", ean)
-        ean = ean[:3]
-        if len(ean) < 3:
-            ean = ean + '0' * (3 - len(ean))
-        eancode = ean
-        if len(eancode) != 3:
-            return -1
-        oddsum = 0
-        evensum = 0
-        eanvalue = eancode
-        reversevalue = eanvalue[::-1]
-        finalean = reversevalue[1:]
-        for i in range(len(finalean)):
-            if i % 2 == 0:
-                oddsum += int(finalean[i])
-            else:
-                evensum += int(finalean[i])
-        total = (oddsum * 3) + evensum
-        check = int(10 - math.ceil(total % 10.0)) % 10
-        barcode = ean[:-1]+str(check)
-        x = datetime.datetime.now()
-        sequence = str(self.project_type)+str(x.strftime('%y'))+str(self.user_id.executive_number)+str(barcode)
+        barcode = self.add_zeros(self.get_project_sequence(), 3)
+        sequence = self.project_type+self.date_sequence.year[2:]+self.partner_id.executive_number+barcode
         new_project = self.env['project.project'].create({
             'name': sequence,
             'project_sequence': self.get_project_sequence(),
@@ -68,6 +54,7 @@ class crmLead(models.Model):
             'is_favorite': False,
         })
         self.project_id += new_project
+        self.name = sequence
 
     def action_show_lead_project(self):
         """ Return a list with all lead projects"""
