@@ -2,6 +2,7 @@
 # Part of UpriseCode. See LICENSE file for full copyright and licensing details.
 import math
 import re
+import datetime
 from odoo import api, fields, models, _
 
 
@@ -57,7 +58,8 @@ class crmLead(models.Model):
         total = (oddsum * 3) + evensum
         check = int(10 - math.ceil(total % 10.0)) % 10
         barcode = ean[:-1]+str(check)
-        sequence = str(self.project_type)+str(self.date_sequence.year[2:])+str(self.user_id.executive_number)+str(barcode)
+        x = datetime.datetime.now()
+        sequence = str(self.project_type)+str(x.strftime('%y'))+str(self.user_id.executive_number)+str(barcode)
         new_project = self.env['project.project'].create({
             'name': sequence,
             'project_sequence': self.get_project_sequence(),
