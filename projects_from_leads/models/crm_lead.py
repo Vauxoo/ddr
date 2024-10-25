@@ -9,7 +9,7 @@ from odoo import api, fields, models, _
 class ResPartner(models.Model):
     _inherit = 'res.partner'
 
-    executive_number = fields.Integer('Executive number')
+    executive_number = fields.Char('Executive number')
 
 
 class crmLead(models.Model):
