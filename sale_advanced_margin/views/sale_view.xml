@@ -1,0 +1,33 @@
+<?xml version="1.0" ?>
+<odoo>
+    <record id="view_order_form" model="ir.ui.view">
+        <field name="inherit_id" ref="sale.view_order_form" />
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']//tree//field[@name='discount']" position="after">
+                <field name="margen_financiero_pct" optional="show" />
+                <field name="margen_financiero" optional="show" />
+                <field name="margen_indirecto_pct" optional="show" />
+                <field name="margen_indirecto" optional="show" />
+                <field name="margen_utilidad_pct" optional="show" />
+                <field name="margen_utilidad" optional="show" />
+                <field name="total_margen" optional="show" />
+                <field name="precio_unitario_con_margen" optional="show" />
+            </xpath>
+        </field>
+    </record>
+    <record id="sale_order_view_form_display_discount" model="ir.ui.view">
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form" />
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//field[@name='tax_totals']" position="after">
+                    <field name="total_margen_financiero"/>
+                    <field name="total_margen_indirecto"/>
+                    <field name="total_margen_utilidad"/>
+                </xpath>
+            </data>
+        </field>
+    </record>
+</odoo>
