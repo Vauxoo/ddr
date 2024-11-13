@@ -12,7 +12,7 @@
                 <button name="action_show_lead_project" type="object" class="oe_stat_button" icon="fa-table" invisible="project_count == 0">
                     <div class="o_stat_info">
                         <field name="project_count"/>
-                        <span class="o_stat_text"> Project</span>
+                        <span class="o_stat_text"> Proyecto</span>
                     </div>
                 </button>
             </div>
