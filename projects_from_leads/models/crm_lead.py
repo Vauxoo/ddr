@@ -15,12 +15,12 @@ class ResPartner(models.Model):
 class crmLead(models.Model):
     _inherit = 'crm.lead'
 
-    project_id = fields.Many2one('project.project', string="Projects", copy=False)
+    project_id = fields.Many2one('project.project', string="Proyecto", copy=False)
     project_count = fields.Integer(string='Projects count', compute="compute_projects_count", store=True, copy=False)
     project_type = fields.Selection([
-        ('A', 'Project Engineering'),
-        ('B', 'Supply, no Engineering required'),
-    ], string="Project Type")
+        ('A', 'Proyecto de Ingeniería'),
+        ('B', 'Suministros, no requiere ingeniería'),
+    ], string="Tipo de Proyecto")
     date_sequence = fields.Date(
         string='Fecha de creacion secuencia',
         default=fields.Date.context_today,
