@@ -4,9 +4,9 @@ class SaleOrderLine(models.Model):
     _inherit = 'sale.order.line'
 
     # Campos para los márgenes y sus porcentajes
-    margen_financiero_pct = fields.Float(string="Porcentaje Margen Financiero", default=0.0)
-    margen_indirecto_pct = fields.Float(string="Porcentaje Margen Indirecto", default=0.0)
-    margen_utilidad_pct = fields.Float(string="Porcentaje Margen Utilidad", default=0.0)
+    margen_financiero_pct = fields.Float(string="Financiamiento", default=0.0)
+    margen_indirecto_pct = fields.Float(string="Indirecto", default=0.0)
+    margen_utilidad_pct = fields.Float(string="Margen", default=0.0)
 
     margen_financiero = fields.Float(string="Margen Financiero", compute='_compute_margenes', store=True)
     margen_indirecto = fields.Float(string="Margen Indirecto", compute='_compute_margenes', store=True)
