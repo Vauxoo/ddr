@@ -1,0 +1,109 @@
+<odoo>
+    <data>
+        <template id="x_internal_layout">
+            <t t-if="not o" t-set="o" t-value="doc"/>
+
+            <t t-if="not company">
+                <t t-if="company_id">
+                    <t t-set="company" t-value="company_id"/>
+                </t>
+                <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                    <t t-set="company" t-value="o.company_id.sudo()"/>
+                </t>
+                <t t-else="else">
+                    <t t-set="company" t-value="res_company"/>
+                </t>
+            </t>
+
+            <div class="header">
+                <div class="row">
+                    <div class="col-3">
+
+                    </div>
+                    <div class="col-2 offset-2 text-center">
+
+                    </div>
+                    <div class="col-2 offset-3 text-right">
+
+                    </div>
+                </div>
+            </div>
+            <div class="article" t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+                 t-att-data-oe-lang="o and o.env.context.get('lang')">
+                <t t-raw="0"/>
+            </div>
+        </template>
+
+        <record id="paper_format_invoice_scratch" model="report.paperformat">
+            <field name="name">Invoice Scratch Paper</field>
+            <field name="default" eval="False"/>
+            <field name="format">A4</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">0</field>
+            <field name="margin_bottom">0</field>
+            <field name="margin_left">0</field>
+            <field name="margin_right">0</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">0</field>
+        </record>
+
+        <record id="action_report_invoice_scratch" model="ir.actions.report">
+            <field name="name">Cotizacion</field>
+            <field name="model">account.move</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">invoice_scratch.report_invoice_scratch</field>
+            <field name="report_file">invoice_scratch.report_invoice_scratch</field>
+            <field name="print_report_name">'Cotización - %s' % (object.name)</field>
+            <field name="paperformat_id" ref="invoice_scratch.paper_format_invoice_scratch"/>
+            <field name="binding_model_id" ref="account.model_account_move"/>
+            <field name="binding_type">report</field>
+        </record>
+
+
+        <template id="report_invoice_scratch">
+            <t t-call="web.html_container">
+                <t t-call="invoice_scratch.x_internal_layout">
+                    <t t-foreach="docs" t-as="o">
+                        <div class="page">
+                            <div class="row">
+                                <div class="col-3 mb4">
+                                    <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)"
+                                         style="max-height: 45px;"
+                                         alt="Logo"/>
+                                </div>
+
+                                <div class="col-8">
+                                <t t-if="'AM ROMA' in o.company_id.name">                                    
+                                    <h6 style="color:blue;text-align:center;width:80%;float:left;">
+                                        Asesoría Técnica y Capacitación Especializada, 43 años
+                                        <br/>
+                                        de Experiencia a su Servicio Garantizando su satisfacción.
+                                    </h6>
+                                </t>
+                                <t t-if="'CAST' in o.company_id.name">                                    
+                                    <h6 style="color:blue;text-align:center;width:80%;float:left;">
+                                        Todo para el Control de
+                                        <br/>
+                                        Plagas
+                                    </h6>
+                                </t>                                
+                                    <h6 style="color:blue;font-weight:bold;text-align:center;width:20%;float:right;">
+                                        Factura
+                                    </h6>
+                                </div>
+                            </div>
+
+                            
+                            
+
+                            
+                            
+
+                           
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>
