@@ -34,7 +34,7 @@
             </div>
         </template>
 
-        <record id="paper_format_invoice_scratch" model="report.paperformat">
+        <record id="paper_format_sale_custom_report" model="report.paperformat">
             <field name="name">Invoice Scratch Paper</field>
             <field name="default" eval="False"/>
             <field name="format">A4</field>
@@ -47,22 +47,22 @@
             <field name="header_spacing">0</field>
         </record>
 
-        <record id="action_report_invoice_scratch" model="ir.actions.report">
+        <record id="action_report_sale_custom_report" model="ir.actions.report">
             <field name="name">Cotizacion</field>
             <field name="model">account.move</field>
             <field name="report_type">qweb-pdf</field>
-            <field name="report_name">invoice_scratch.report_invoice_scratch</field>
-            <field name="report_file">invoice_scratch.report_invoice_scratch</field>
+            <field name="report_name">sale_custom_report.report_sale_custom_report</field>
+            <field name="report_file">sale_custom_report.report_sale_custom_report</field>
             <field name="print_report_name">'Cotización - %s' % (object.name)</field>
-            <field name="paperformat_id" ref="invoice_scratch.paper_format_invoice_scratch"/>
+            <field name="paperformat_id" ref="sale_custom_report.paper_format_sale_custom_report"/>
             <field name="binding_model_id" ref="account.model_account_move"/>
             <field name="binding_type">report</field>
         </record>
 
 
-        <template id="report_invoice_scratch">
+        <template id="report_sale_custom_report">
             <t t-call="web.html_container">
-                <t t-call="invoice_scratch.x_internal_layout">
+                <t t-call="sale_custom_report.x_internal_layout">
                     <t t-foreach="docs" t-as="o">
                         <div class="page">
                             <div class="row">
