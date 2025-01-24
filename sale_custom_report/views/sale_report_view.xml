@@ -70,11 +70,8 @@
                             <div class="oe_structure"/>
 
                             <h2 class="mt-4">
-                                <span t-if="env.context.get('proforma', False) or is_pro_forma">Pro-Forma Invoice # </span>
-                                <span t-elif="doc.state in ['draft','sent']">Quotation # </span>
-                                <span t-else="">Order # </span>
-                                <span t-field="doc.opportunity_id.name">SO0000</span>
-                                
+                                <span><t t-out="doc.project_id.name"/> - <t t-out="doc.opportunity_id.name"/></span>
+
                             </h2>
 
                             <div class="row mt-4 mb-2" id="informations">
