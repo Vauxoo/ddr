@@ -72,34 +72,21 @@
                                          alt="Logo"/>
                                 </div>
 
-                                <div class="col-8">
-                                <t t-if="'AM ROMA' in o.company_id.name">                                    
-                                    <h6 style="color:blue;text-align:center;width:80%;float:left;">
-                                        Asesoría Técnica y Capacitación Especializada, 43 años
-                                        <br/>
-                                        de Experiencia a su Servicio Garantizando su satisfacción.
-                                    </h6>
-                                </t>
-                                <t t-if="'CAST' in o.company_id.name">                                    
-                                    <h6 style="color:blue;text-align:center;width:80%;float:left;">
-                                        Todo para el Control de
-                                        <br/>
-                                        Plagas
-                                    </h6>
-                                </t>                                
+                                <div class="col-8">                              
                                     <h6 style="color:blue;font-weight:bold;text-align:center;width:20%;float:right;">
-                                        Factura
+                                        Cotizacion
                                     </h6>
                                 </div>
                             </div>
-
-                            
-                            
-
-                            
-                            
-
-                           
+                            <table class="table table-sm o_main_table table-borderless" style="width:100%;color:red;font-weight:bold;font-size:12px;text-align:left;">
+                                <tr>
+                                    <td><t t-out="o.company_id.name"/> </td>
+                                    <td><t t-out="o.company_id.email"/> </td>
+                                    <td><t t-out="o.company_id.phone"/> </td>
+                                    <td><t t-out="o.company_id.vat"/> </td>
+                                    <td><t t-out="o.company_id.zip"/> </td>
+                                </tr>
+                            </table>                           
                         </div>
                     </t>
                 </t>
