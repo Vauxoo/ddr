@@ -62,11 +62,6 @@
                                     <span t-esc="doc.company_id.name"/>
                                 </div>
                                 <div class="col-2 offset-3 text-end">
-                                    <ul class="list-inline">
-                                        <li class="list-inline-item"><span class="page"/></li>
-                                        <li class="list-inline-item">/</li>
-                                        <li class="list-inline-item"><span class="topage"/></li>
-                                    </ul>
                                 </div>
                             </div>
                         <div class="page" style="margin-top 220px;">
