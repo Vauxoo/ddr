@@ -71,7 +71,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="page">
+                        <div class="page" style="margin-top 220px;">
                         <dic class="row">
                             <div class="col">
                                 <div t-field="doc.partner_id"
