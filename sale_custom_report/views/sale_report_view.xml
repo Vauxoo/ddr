@@ -116,9 +116,9 @@
                                     <strong>Salesperson:</strong><br/>
                                     <span class="m-0" t-field="doc.user_id">Mitchell Admin</span>
                                 </div>
-                                <div t-if="doc.user_id.name" class="col-auto col-3 mw-100 mb-2">
+                                <div t-if="doc.user_id.name.email" class="col-auto col-3 mw-100 mb-2">
                                     <strong>Salesperson:</strong><br/>
-                                    <span class="m-0" t-field="doc.user_id">Mitchell Admin</span>
+                                    <span class="m-0" t-field="doc.user_id.email">Mitchell Admin</span>
                                 </div>                                
                             </div>
 
