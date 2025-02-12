@@ -92,7 +92,7 @@
                             <div class="oe_structure"/>
 
                             <h2 class="mt-4">
-                                <span><t t-out="doc.project_id.name"/> - <t t-out="doc.opportunity_id.name"/></span>
+                                <span><t t-out="doc.project_id.name"/> <t t-out="doc.opportunity_id.name"/></span>
 
                             </h2>
 
@@ -116,8 +116,8 @@
                                     <strong>Salesperson:</strong><br/>
                                     <span class="m-0" t-field="doc.user_id">Mitchell Admin</span>
                                 </div>
-                                <div t-if="doc.user_id.name.email" class="col-auto col-3 mw-100 mb-2">
-                                    <strong>Salesperson:</strong><br/>
+                                <div t-if="doc.user_id.email" class="col-auto col-3 mw-100 mb-2">
+                                    <strong>Email:</strong><br/>
                                     <span class="m-0" t-field="doc.user_id.email">Mitchell Admin</span>
                                 </div>                                
                             </div>
