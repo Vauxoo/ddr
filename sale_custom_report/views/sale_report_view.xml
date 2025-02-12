@@ -63,9 +63,10 @@
                                 </div>
                                 <div class="col-2 offset-3 text-end">
                                     <div t-field="doc.partner_id" t-options='{"widget": "contact", "fields": ["name", "email", "mobile"], "no_marker": True}' />
-                                
+                                </div>
                             </div>
                         <div class="page" style="margin-top 220px;">
+                        
                             <div class="oe_structure"/>
 
                             <h2 class="mt-4">
