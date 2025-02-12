@@ -58,7 +58,7 @@
                                         <div t-if="doc.company_id.report_header" t-field="doc.company_id.report_header" class="o_company_tagline fw-bold">Company tagline</div>
                                     </div>
                                 </div>
-                                <div class="col-2 offset-2">
+                                <div class="col-4">
                                     <div class="float-start company_address">
                                         <ul class="list-unstyled" name="company_address_list">
                                             <li t-if="doc.company_id.is_company_details_empty"><span t-field="doc.company_id.partner_id" t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;], &quot;no_marker&quot;: true}">
@@ -83,7 +83,7 @@
                                         </ul>
                                     </div>
                                 </div>
-                                <div class="col-2 offset-3 text-end">
+                                <div class="col-3 offset-2 text-end">
                                     <div t-field="doc.partner_id" t-options='{"widget": "contact", "fields": ["name", "email", "mobile"], "no_marker": True}' />
                                 </div>
                             </div>
