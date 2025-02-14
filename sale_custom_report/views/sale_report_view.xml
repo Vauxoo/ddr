@@ -84,7 +84,11 @@
                                     </div>
                                 </div>
                                 <div class="col-3 offset-2 text-end">
-                                    <div t-field="doc.partner_id" t-options='{"widget": "contact", "fields": ["name", "email", "mobile"], "no_marker": True}' />
+                                    <span t-field="doc.partner_id.name" />
+                                    <br/>
+                                    <span t-field="doc.partner_id.email" />
+                                    <br/>
+                                    <span t-field="doc.partner_id.mobile" />
                                 </div>
                             </div>
                         <div class="page" style="margin-top 220px;">
