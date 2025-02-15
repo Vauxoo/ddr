@@ -102,26 +102,26 @@
 
                             <div class="row mt-4 mb-2" id="informations">
                                 <div t-if="doc.name" class="col-auto col-3 mw-100 mb-2" name="informations_reference">
-                                    <strong>Quotation:</strong><br/>
+                                    <strong>Cotización:</strong><br/>
                                     <span class="m-0" t-field="doc.name">SO0000</span>
                                 </div>
                                 <div t-if="doc.date_order" class="col-auto col-3 mw-100 mb-2" name="informations_date">
-                                    <strong t-if="doc.state in ['draft', 'sent']">Quotation Date:</strong>
-                                    <strong t-else="">Order Date:</strong><br/>
+                                    <strong t-if="doc.state in ['draft', 'sent']">Fecha cotización:</strong>
+                                    <strong t-else="">Fecha pedido:</strong><br/>
                                     <span class="m-0" t-field="doc.date_order" t-options='{"widget": "date"}'>2023-12-31</span>
                                 </div>
                                 <div t-if="doc.validity_date and doc.state in ['draft', 'sent']"
                                     class="col-auto col-3 mw-100 mb-2"
                                     name="expiration_date">
-                                    <strong>Expiration:</strong><br/>
+                                    <strong>Fecha de vencimiento:</strong><br/>
                                     <span class="m-0" t-field="doc.validity_date">2023-12-31</span>
                                 </div>
                                 <div t-if="doc.user_id.name" class="col-auto col-3 mw-100 mb-2">
-                                    <strong>Salesperson:</strong><br/>
+                                    <strong>Vendedor:</strong><br/>
                                     <span class="m-0" t-field="doc.user_id">Mitchell Admin</span>
                                 </div>
                                 <div t-if="doc.user_id.email" class="col-auto col-3 mw-100 mb-2">
-                                    <strong>Email:</strong><br/>
+                                    <strong>Correo:</strong><br/>
                                     <span class="m-0" t-field="doc.user_id.email">Mitchell Admin</span>
                                 </div>                                
                             </div>
