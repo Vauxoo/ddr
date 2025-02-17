@@ -83,8 +83,7 @@
                                         </ul>
                                     </div>
                                 </div>
-                                <div class="col-3 offset-2 text-end">
-                                    <br/>
+                                <div class="col-3 offset-2 text-end">                                  
                                     <span t-field="doc.partner_id.company_id.name" />
                                     <br/>
                                     <span t-field="doc.partner_id.name" />
