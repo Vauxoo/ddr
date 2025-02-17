@@ -84,7 +84,7 @@
                                     </div>
                                 </div>
                                 <div class="col-3 offset-2 text-end">                                  
-                                    <span t-field="doc.partner_id.company_id.name" />
+                                    <span t-field="doc.partner_id.parent_id.name" />
                                     <br/>
                                     <span t-field="doc.partner_id.name" />
                                     <br/>
