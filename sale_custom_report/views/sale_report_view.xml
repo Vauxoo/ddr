@@ -83,9 +83,12 @@
                                         </ul>
                                     </div>
                                 </div>
-                                <div class="col-3 offset-2 text-end">                                  
+                                <div class="col-3 offset-2 text-end">
+                                    
+                                    <t t-if="doc.partner_id.parent_id" >
                                     <span t-field="doc.partner_id.parent_id.name" />
                                     <br/>
+                                    </t>
                                     <span t-field="doc.partner_id.name" />
                                     <br/>
                                     <span t-field="doc.partner_id.email" />
