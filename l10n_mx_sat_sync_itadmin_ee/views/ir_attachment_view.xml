@@ -52,6 +52,19 @@
                 <field name="cfdi_type" />
                 <field name="rfc_tercero"/>
                 <field name="nombre_tercero"/>
+                <field name="uso_cfdi" optional="hide"/>
+                <field name="forma_pago" optional="hide"/>
+                <field name="methodo_pago" optional="hide"/>
+                <field name="tipo_relacion" optional="hide"/>
+                <field name="cfdi_condicion_pago" optional="hide"/>
+                <field name="cfdi_iva" optional="hide"/>
+                <field name="cfdi_isr" optional="hide"/>
+                <field name="cfdi_ieps" optional="hide"/>
+                <field name="cfdi_iva_ret" optional="hide"/>
+                <field name="cfdi_isr_ret" optional="hide"/>
+                <field name="cfdi_ieps_ret" optional="hide"/>
+                <field name="cfdi_descuento" optional="hide"/>
+                <field name="cfdi_subtotal" optional="hide"/>
                 <field name="cfdi_total"/>
                 <field name="creado_en_odoo" />
                 <field name="estado" />
@@ -77,7 +90,7 @@
             </p>
         </field>
     </record>
-   
+
     <record id="action_attachment_cfdi_supplier_invoices_tree_view" model="ir.actions.act_window.view">
         <field eval="1" name="sequence"/>
         <field name="view_mode">tree</field>
@@ -123,7 +136,7 @@
     </record>
   
     <record id="action_unlink_xml_attahchment_from_invoice" model="ir.actions.server">
-    	<field name="name">Desconcilar</field>
+        <field name="name">Desconcilar</field>
         <field name="type">ir.actions.server</field>
         <field name="state">code</field>
         <field name="model_id" ref="base.model_ir_attachment"/>
@@ -134,7 +147,7 @@
     </record>
 
     <record id="action_zip_xml_attahchment_from_invoice" model="ir.actions.server">
-    	<field name="name">Exportar XML</field>
+        <field name="name">Exportar XML</field>
         <field name="type">ir.actions.server</field>
         <field name="state">code</field>
         <field name="model_id" ref="base.model_ir_attachment"/>
@@ -149,9 +162,9 @@
         <field name="view_mode">form</field>
         <field name="binding_model_id" ref="base.model_ir_attachment"/>
     </record>
-	  
-	<record id="action_compute_cfdi_uuid" model="ir.actions.server">
-    	<field name="name">UUID De XML</field>
+
+    <record id="action_compute_cfdi_uuid" model="ir.actions.server">
+        <field name="name">UUID De XML</field>
         <field name="type">ir.actions.server</field>
         <field name="state">code</field>
         <field name="model_id" ref="account.model_account_move"/>
@@ -160,13 +173,24 @@
     </record>
 
     <record id="action_download_state_from_sat" model="ir.actions.server">
-    	<field name="name">Descargar estado del SAT</field>
+        <field name="name">Descargar estado del SAT</field>
         <field name="type">ir.actions.server</field>
         <field name="state">code</field>
         <field name="model_id" ref="base.model_ir_attachment"/>
         <field name="binding_model_id" ref="base.model_ir_attachment"/>
         <field name="code">
              records.action_download_state()
+        </field>
+    </record>
+
+    <record id="action_update_extra_info_xml" model="ir.actions.server">
+        <field name="name">Leer información adicional XML</field>
+        <field name="type">ir.actions.server</field>
+        <field name="state">code</field>
+        <field name="model_id" ref="base.model_ir_attachment"/>
+        <field name="binding_model_id" ref="base.model_ir_attachment"/>
+        <field name="code">
+             records.update_extra_info_xml()
         </field>
     </record>
 

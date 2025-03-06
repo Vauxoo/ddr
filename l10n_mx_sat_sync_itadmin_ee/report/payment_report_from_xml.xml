@@ -58,14 +58,15 @@
                         <strong>Payment Method: </strong><span t-field="o.payment_method_id.name"/>
                     </div> -->
                 </div>
-                <div class="row mb64">
+               <!-- <div class="row mb64">
                     <div class="col-6">
                         <strong>Cantidad pagada: </strong><span t-esc="xml.get('Total')" />  t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"
                      </div>
-                    <!-- <div class="col-6" t-if="o.communication">
+                     <div class="col-6" t-if="o.communication">
                         <strong>Memo: </strong><span t-field="o.communication"/>
-                     </div> -->
-                </div>
+                     </div>
+                </div>-->
+                <br/>
                 <t t-set="docs_related" t-value="l10n_mx_edi_get_payment_etree(xml)"/>
                 <!-- Section to bank accounts-->
                 <t t-set="vat_em" t-value="docs_related[0].getparent().get('RfcEmisorCtaOrd', '') if docs_related else ''"/>

@@ -104,7 +104,7 @@ class XMLInvoiceReconcile(models.TransientModel):
                if (invoice.amount_total < (self.amount - float(diff))) or  (invoice.amount_total > (self.amount + float(diff))):
                    raise UserError("El total de la factura no está dentro del rango permitido")
             invoice.write({'l10n_mx_edi_cfdi_uuid': self.folio_fiscal,
-                           'l10n_mx_edi_usage' : self.uso_cfdi,
+                           'l10n_mx_edi_usage' : self.uso_cfdi if self.uso_cfdi != 'CN01' else '',
                            #'l10n_mx_edi_cfdi_name' : self.attachment_id.store_fname,
                            #'l10n_mx_edi_cfdi_certificate_id' : self.numero_cetificado,
                            })

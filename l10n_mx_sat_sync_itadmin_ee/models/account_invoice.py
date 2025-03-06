@@ -85,7 +85,7 @@ class AccountInvoice(models.Model):
                   timbrado_data = Complemento.get('TimbreFiscalDigital',{})
 
                   inv.write({'l10n_mx_edi_cfdi_uuid': timbrado_data.get('@UUID'),
-                              'l10n_mx_edi_usage' : uso_data.get('@UsoCFDI'),
+                              'l10n_mx_edi_usage' : uso_data.get('@UsoCFDI') if uso_data.get('@UsoCFDI') != 'P01' else 'S01',
                              })
 
 

@@ -153,7 +153,7 @@ class ReconcileVendorCfdiXmlBill(models.TransientModel):
                 'moneda': data.get('Comprobante',{}).get('@Moneda'),
                 'folio_factura': data.get('Comprobante',{}).get('@Folio'),
                 'fecha_factura': timbrado_data.get('@FechaTimbrado') and parse(timbrado_data.get('@FechaTimbrado')).strftime(DEFAULT_SERVER_DATETIME_FORMAT) or False,
-                'uso_cfdi': uso_data.get('@UsoCFDI'),
+                'uso_cfdi': uso_data.get('@UsoCFDI') if uso_data.get('@UsoCFDI') != 'P01' else 'S01',
                 }
             if self.typo_de_combante in ['P','SP']:
                 payments = payment_obj.search([('partner_id.vat','=',client_rfc),('amount','=',total),('payment_type','=', payment_type)])
@@ -188,6 +188,7 @@ class ReconcileVendorCfdiXmlBill(models.TransientModel):
             action_id = 'l10n_mx_sat_sync_itadmin_ee.action_xml_entry_reconcile_view'
         else:
             action_id = 'l10n_mx_sat_sync_itadmin_ee.action_xml_invoice_reconcile_view'
+
         action = self.env['ir.actions.act_window']._for_xml_id(action_id)
         action['domain'] = [('id', 'in', created_ids)]
         return action

@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import models, fields, api
 
-
 class ImportInvoiceProcessMessage(models.TransientModel):
     _name = 'import.invoice.process.message'
     _description = 'ImportInvoiceProcessMessage'

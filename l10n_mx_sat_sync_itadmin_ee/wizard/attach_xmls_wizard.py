@@ -193,7 +193,7 @@ class AttachXmlsWizard(models.TransientModel):
                       except Exception as e:
                          for payment in pagos.find('pago10:Pago',NSMAP):
                             monto_total += float(payment.attrib['Monto'])
-                   if pagos:
+                   if pagos is not None:
                        break
             else:
                 monto_total = tree.get('Total', tree.get('total'))
@@ -245,7 +245,7 @@ class AttachXmlsWizard(models.TransientModel):
             #cfdi_type ='S'+cfdi_type
             attach_rec = attach_obj.create(vals)
             attachments.update({key: {'attachment_id': attach_rec.id}})
-        
+
         return {'wrongfiles': wrongfiles,
                 'attachments': attachments}
 

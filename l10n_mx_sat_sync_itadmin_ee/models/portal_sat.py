@@ -553,7 +553,7 @@ class PortalSAT(object):
 
     def _sign(self, fiel_pem_data, data):
         key = crypto.load_privatekey(crypto.FILETYPE_PEM, fiel_pem_data)
-        sign = base64.b64encode(crypto.sign(key, data, 'sha256'))
+        sign = base64.b64encode(crypto.sign(key, data.encode(), 'sha256'))
         return base64.b64encode(sign).decode('utf-8')
 
     def _get_token(self, firma, co):
@@ -611,7 +611,7 @@ class PortalSAT(object):
 
         # Consulta
         response = self._response(self.URL_CONSULTA, 'post', headers, data)
-        msg = 'Se ha identificado en el SAT'
+        msg = 'Se ha identificado en el SAT con FIEL'
         _logger.info(msg)
         self.is_connect = True
         return True
@@ -793,7 +793,7 @@ class PortalSAT(object):
                 _logger.info(msg)
             else:
                 if self._only_status:
-                    return self._get_status(invoices)                
+                    return self._get_status(invoices)
                 return self._download(invoices, folder=folder)
         return {}
 
@@ -875,6 +875,7 @@ class PortalSAT(object):
                 
         if opt['archivo_uuids']:
             return self._search_by_uuid_from_file(opt), {}
+
         if opt['tipo'] == 'e' and not opt['uuid']:
             filters_e = self._get_filters(opt, True)
             return self._search_emitidas(filters_e), {}
@@ -904,13 +905,7 @@ class PortalSAT(object):
         elif download_option=='customer':
             filters_e = self._get_filters(opt, True)
             invoice_content_e = self._search_emitidas(filters_e)
-
-        #Uncomment if you need to download Receiptor/Customer invoices.
-        #filters_e = self._get_filters(opt, True)
-        #filters_r = self._get_filters(opt, False)
-        #invoice_content_e = self._search_emitidas(filters_e)
-        #invoice_content_r = self._search_recibidas(filters_r)
-       # 
+        
         return invoice_content_r, invoice_content_e
     
 

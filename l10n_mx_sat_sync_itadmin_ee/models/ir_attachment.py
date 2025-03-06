@@ -66,6 +66,47 @@ class IrAttachment(models.Model):
 
     serie_folio = fields.Char("Folio")
     estado = fields.Char("Estado")
+    uso_cfdi = fields.Char("Uso CFDI")
+    forma_pago = fields.Selection(
+        selection=[('01', '01 - Efectivo'),
+                   ('02', '02 - Cheque nominativo'),
+                   ('03', '03 - Transferencia electrónica de fondos'),
+                   ('04', '04 - Tarjeta de Crédito'),
+                   ('05', '05 - Monedero electrónico'),
+                   ('06', '06 - Dinero electrónico'),
+                   ('08', '08 - Vales de despensa'),
+                   ('12', '12 - Dación en pago'),
+                   ('13', '13 - Pago por subrogación'),
+                   ('14', '14 - Pago por consignación'),
+                   ('15', '15 - Condonación'),
+                   ('17', '17 - Compensación'),
+                   ('23', '23 - Novación'),
+                   ('24', '24 - Confusión'),
+                   ('25', '25 - Remisión de deuda'),
+                   ('26', '26 - Prescripción o caducidad'),
+                   ('27', '27 - A satisfacción del acreedor'),
+                   ('28', '28 - Tarjeta de débito'),
+                   ('29', '29 - Tarjeta de servicios'),
+                   ('30', '30 - Aplicación de anticipos'),
+                   ('31', '31 - Intermediario pagos'),
+                   ('99', '99 - Por definir'), ],
+        string=_('Forma de pago'),
+    )
+    methodo_pago = fields.Selection(
+        selection=[('PUE', _('PUE')),
+                   ('PPD', _('PPD')), ],
+        string=_('Método de pago'),
+    )
+    tipo_relacion = fields.Char("Tipo de Relación")
+    cfdi_condicion_pago = fields.Char("Condición de pago")
+    cfdi_subtotal = fields.Float("Subtotal")
+    cfdi_descuento = fields.Float("Descuento")
+    cfdi_iva = fields.Float("IVA")
+    cfdi_isr = fields.Float("ISR")
+    cfdi_ieps = fields.Float("IEPS")
+    cfdi_iva_ret = fields.Float("Ret IVA")
+    cfdi_isr_ret = fields.Float("Ret ISR")
+    cfdi_ieps_ret = fields.Float("Ret IEPS")
 
     def _read_group_allowed_fields(self):
         return super(IrAttachment, self)._read_group_allowed_fields() + ['creado_en_odoo', 'date_cfdi',
@@ -288,8 +329,176 @@ class IrAttachment(models.Model):
             access_mode = 'write' if mode in ('create', 'unlink') else mode
             records.check_access_rights(access_mode)
             records.check_access_rule(access_mode)
-            
+
     @api.model
     def custom_action_sincronizar_documentos(self):
         self.update_status_from_ir_attachment_document()
 
+    @api.model
+    def l10n_mx_edi_get_tfd_etree(self, cfdi):
+        '''Get the TimbreFiscalDigital node from the cfdi.
+
+        :param cfdi: The cfdi as etree
+        :return: the TimbreFiscalDigital node
+        '''
+        if not hasattr(cfdi, 'Complemento'):
+            return None
+        attribute = 'tfd:TimbreFiscalDigital[1]'
+        namespace = {'tfd': 'http://www.sat.gob.mx/TimbreFiscalDigital'}
+        for Complemento in cfdi.Complemento:
+            node = Complemento.xpath(attribute, namespaces=namespace)
+            if node:
+                break
+        return node[0] if node else None
+
+    @api.model
+    def update_extra_info_xml(self):
+        for attach in self:
+            wrongfiles = {}
+            attachments = {}
+            attachment_uuids = {}
+            attach_obj = self.env['ir.attachment']
+            invoice_obj = self.env['account.move']
+            payment_obj = self.env['account.payment']
+            company = self.env.company
+            company_vat = attach.company_id.vat
+            company_id = attach.company_id.id
+            NSMAP = {
+                     'xsi':'http://www.w3.org/2001/XMLSchema-instance',
+                     'cfdi':'http://www.sat.gob.mx/cfd/3', 
+                     'tfd': 'http://www.sat.gob.mx/TimbreFiscalDigital',
+                     'pago10': 'http://www.sat.gob.mx/Pagos',
+                     }
+            try:
+                xml_str = base64.b64decode(attach.datas)
+                # Fix the CFDIs emitted by the SAT
+                xml_str = xml_str.replace(b'xmlns:schemaLocation', b'xsi:schemaLocation')
+                xml = fromstring(xml_str)
+                tree = etree.fromstring(xml_str)
+            except Exception as e:
+                _logger.error('error : ' + str(e))
+
+            xml_tfd = self.l10n_mx_edi_get_tfd_etree(xml)
+
+            xml_uuid = False if xml_tfd is None else xml_tfd.get('UUID', '')
+
+            if not xml_uuid:
+                msg = {'signed': True, 'xml64': True}
+                wrongfiles.update({key: msg})
+                continue
+            else:
+                xml_uuid = xml_uuid.upper()
+
+            cfdi_type = xml.get('TipoDeComprobante', 'I')
+            receptor = xml.Receptor.attrib or {}
+            receptor_rfc = receptor.get('Rfc','')
+            if receptor_rfc == company_vat:
+                    cfdi_type = 'S'+cfdi_type
+
+            try:
+                ns = tree.nsmap
+                ns.update({'re': 'http://exslt.org/regular-expressions'})
+            except Exception:
+                ns = {'re': 'http://exslt.org/regular-expressions'}
+
+            cfdi_version = tree.get("Version",'4.0')
+            if cfdi_version=='4.0':
+                NSMAP.update({'cfdi':'http://www.sat.gob.mx/cfd/4', 'pago20': 'http://www.sat.gob.mx/Pagos20',})
+            else:
+                NSMAP.update({'cfdi':'http://www.sat.gob.mx/cfd/3', 'pago10': 'http://www.sat.gob.mx/Pagos',})
+
+            if cfdi_type in ['I','E','P','N','T']:
+                element_tag = 'Receptor'
+            else:
+                element_tag = 'Emisor'
+            try:
+                elements = tree.xpath("//*[re:test(local-name(), '%s','i')]"%(element_tag), namespaces=ns)
+            except Exception:
+                elements = None
+
+            client_rfc, client_name = '', ''
+            if elements:
+                attrib_dict = CaselessDictionary(dict(elements[0].attrib))
+                client_rfc = attrib_dict.get('rfc') 
+                client_name = attrib_dict.get('nombre')
+
+            monto_total = 0
+            cfdi_iva = cfdi_isr = cfdi_ieps = cfdi_iva_ret = cfdi_isr_ret = cfdi_ieps_ret = 0
+            if cfdi_type=='P' or cfdi_type=='SP':
+                Complemento = tree.findall('cfdi:Complemento', NSMAP)
+                for complementos in Complemento:
+                       methodo_pago = None
+                       if cfdi_version == '4.0':
+                          pagos = complementos.find('pago20:Pagos', NSMAP)
+                          pago = pagos.find('pago20:Totales', NSMAP)
+                          monto_total = pago.attrib['MontoTotalPagos']
+                          forma = pagos.find('pago20:Pago', NSMAP)
+                          forma_pago = forma.attrib['FormaDePagoP']
+                       else:
+                          pagos = complementos.find('pago10:Pagos', NSMAP)
+                          try:
+                             pago = pagos.find('pago10:Pago',NSMAP)
+                             monto_total = pago.attrib['Monto']
+                             forma_pago = pago.attrib['FormaDePagoP']
+                          except Exception as e:
+                             for payment in pagos.find('pago10:Pago',NSMAP):
+                                monto_total += float(payment.attrib['Monto'])
+                                forma_pago = pago.attrib['FormaDePagoP']
+                       if pagos is not None:
+                           break
+            else:
+                monto_total = tree.get('Total', tree.get('total'))
+                forma_pago = tree.get("FormaPago", '')
+                methodo_pago = tree.get("MetodoPago", '')
+
+                todos_impuestos = tree.find('cfdi:Impuestos', NSMAP)
+                if todos_impuestos is not None:
+                   traslados = todos_impuestos.find('cfdi:Traslados', NSMAP)
+                   retenciones = todos_impuestos.find('cfdi:Retenciones', NSMAP)
+                   if traslados is not None:
+                      for traslado in traslados:
+                          if traslado.attrib['Impuesto'] == '002' and traslado.attrib['TipoFactor'] != "Exento":
+                             cfdi_iva += float(traslado.attrib['Importe'])
+                          if traslado.attrib['Impuesto'] == '001':
+                             cfdi_isr += float(traslado.attrib['Importe'])
+                          if traslado.attrib['Impuesto'] == '003':
+                             cfdi_ieps += float(traslado.attrib['Importe'])
+                   if retenciones is not None:
+                      for retencion in retenciones:
+                          if retencion.attrib['Impuesto'] == '002':
+                             cfdi_iva_ret += float(retencion.attrib['Importe'])
+                          if retencion.attrib['Impuesto'] == '001':
+                             cfdi_isr_ret += float(retencion.attrib['Importe'])
+                          if retencion.attrib['Impuesto'] == '003':
+                             cfdi_ieps_ret += float(retencion.attrib['Importe'])
+
+            receptor = tree.find('cfdi:Receptor', NSMAP)
+            uso_cfdi = receptor.attrib['UsoCFDI']
+
+            cfdi_condicion_pago = xml.get('CondicionesDePago', '')
+            cfdi_subtotal = xml.get('SubTotal', '')
+            cfdi_descuento = xml.get('Descuento', '')
+
+            nodo_relacionado = tree.find('cfdi:CfdiRelacionados', NSMAP)
+            if nodo_relacionado:
+                    tipo_relacion = nodo_relacionado.attrib['TipoRelacion']
+            else:
+                    tipo_relacion = ''
+
+            vals = {
+                    'methodo_pago' : methodo_pago,
+                    'forma_pago' : forma_pago,
+                    'uso_cfdi' : uso_cfdi,
+                    'tipo_relacion' : tipo_relacion,
+                    'cfdi_condicion_pago' : cfdi_condicion_pago,
+                    'cfdi_subtotal' : cfdi_subtotal,
+                    'cfdi_descuento' : cfdi_descuento,
+
+                    'cfdi_iva' : cfdi_iva,
+                    'cfdi_isr' : cfdi_isr,
+                    'cfdi_ieps' : cfdi_ieps,
+                    'cfdi_iva_ret' : cfdi_iva_ret,
+                    'cfdi_isr_ret' : cfdi_isr_ret, 
+                    'cfdi_ieps_ret' : cfdi_ieps_ret,
+            }
+            attach.update(vals)
