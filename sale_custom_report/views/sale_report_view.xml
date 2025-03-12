@@ -163,7 +163,7 @@
                     <div class="oe_structure"/>
 
                     <div t-if="not doc.signature" class="oe_structure"/>
-                    <div t-else="" class= ml64 mr4" name="signature">
+                    <div t-else="" class="ml64 mr4" name="signature">
                         <div class="offset-8">
                             <strong>Signature</strong>
                         </div>
