@@ -1,8 +1,33 @@
 <odoo>
     <data>
         <template id="report_saleorder_custom_document" inherit_id="sale.report_saleorder_document">
-            <xpath expr="////div[hasclass('page')]" position="attributes">
-                <attribute name="class" remove="d-none" separator=" "/>
+            <xpath expr="//div[@t-set='address']" position="replace">
+                <t t-set="address">
+                    <div class="d-none" t-field="doc.partner_id" t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;], &quot;no_marker&quot;: True}"/>
+                    <p class="d-none" t-if="doc.partner_id.vat">
+                        <t t-if="doc.company_id.account_fiscal_country_id.vat_label" t-out="doc.company_id.account_fiscal_country_id.vat_label"/>
+                        <t t-else="">Tax ID</t>: <span t-field="doc.partner_id.vat"/>
+                    </p>
+                </t>
+            </xpath>
+            <xpath expr="//div[@t-set='information_block']" position="replace">
+                <t t-set="information_block">
+                    <strong class="d-none">
+                        <t t-if="doc.partner_shipping_id == doc.partner_invoice_id">
+                            Invoicing and Shipping Address:
+                        </t>
+                        <t t-else="">
+                            Invoicing Address:
+                        </t>
+                    </strong>
+                    <div class="d-none" t-field="doc.partner_invoice_id" t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;, &quot;phone&quot;], &quot;no_marker&quot;: True, &quot;phone_icons&quot;: True}"/>
+                    <t t-if="doc.partner_shipping_id != doc.partner_invoice_id">
+                        <strong class="d-none">Shipping Address:</strong>
+                        <div class="d-none" t-field="doc.partner_shipping_id" t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;, &quot;phone&quot;], &quot;no_marker&quot;: True, &quot;phone_icons&quot;: True}"/>
+                    </t>
+            </xpath>
+            <xpath expr="//div[hasclass('page')]" position="attributes">
+                <attribute name="class" add="d-none" separator=" "/>
             </xpath>
         </template>
     </data>
