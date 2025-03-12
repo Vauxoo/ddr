@@ -30,7 +30,7 @@
             <xpath expr="//div[hasclass('page')]" position="attributes">
                 <attribute name="class" add="d-none" separator=" "/>
             </xpath>
-            <xpath expr="//div[hasclass('page','d-none)]" position="after">
+            <xpath expr="//div[hasclass('page')]" position="after">
                 <div class="page">
                     <div class="oe_structure"/>
 
