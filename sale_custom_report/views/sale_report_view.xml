@@ -1,7 +1,7 @@
 <odoo>
     <data>
         <template id="report_saleorder_custom_document" inherit_id="sale.report_saleorder_document">
-            <xpath expr="//div[@t-set='address']" position="replace">
+            <xpath expr="//t[@t-set='address']" position="replace">
                 <t t-set="address">
                     <div class="d-none" t-field="doc.partner_id" t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;], &quot;no_marker&quot;: True}"/>
                     <p class="d-none" t-if="doc.partner_id.vat">
@@ -10,7 +10,7 @@
                     </p>
                 </t>
             </xpath>
-            <xpath expr="//div[@t-set='information_block']" position="replace">
+            <xpath expr="//t[@t-set='information_block']" position="replace">
                 <t t-set="information_block">
                     <strong class="d-none">
                         <t t-if="doc.partner_shipping_id == doc.partner_invoice_id">
