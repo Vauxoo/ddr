@@ -40,7 +40,7 @@
                         </div>
                         <div class="col-3">
                             <span t-if="doc.patner_id.parent_id"> <t t-out="doc.partner_id.parent_id.name"/> </span><br/>
-                            <span t-else=""> <t t-out="doc.partner_id.name"/> </span><br/>
+                            <span t-if="doc.patner_id"> <t t-out="doc.partner_id.name"/> </span><br/>
                             <span t-if="doc.partner_id.phone"> <t t-out="doc.partner_id.phone"/> </span><br/>
                             <span t-else=""> <t t-out="doc.partner_id.mobile"/> </span><br/>
                             <span t-if="doc.partner_id.email"> <t t-out="doc.partner_id.email"/> </span><br/>
