@@ -25,6 +25,7 @@
                         <strong class="d-none">Shipping Address:</strong>
                         <div class="d-none" t-field="doc.partner_shipping_id" t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;, &quot;phone&quot;], &quot;no_marker&quot;: True, &quot;phone_icons&quot;: True}"/>
                     </t>
+                </t>
             </xpath>
             <xpath expr="//div[hasclass('page')]" position="attributes">
                 <attribute name="class" add="d-none" separator=" "/>
