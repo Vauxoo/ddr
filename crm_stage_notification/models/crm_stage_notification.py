@@ -12,7 +12,7 @@ class CrmStageNotification(models.Model):
 	template_id = fields.Many2one('mail.template', string='Email Template',
 	domain=[('model', '=', 'crm.lead')],
 	default=lambda self:
-	self.env.ref('crm_stage_notifications.email_template_crm_stage_notification
+	self.env.ref('crm_stage_notification.email_template_crm_stage_notification
 	', False),
 	required=True)
 	active = fields.Boolean(default=True)
