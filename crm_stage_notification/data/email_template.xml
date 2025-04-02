@@ -1,41 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-<record id="email_template_crm_stage_notification"
-model="mail.template">
-<field name="name">CRM Stage Notification</field>
-<field name="model_id" ref="crm.model_crm_lead"/>
-<field name="subject">Opportunity "{{ object.name }}" has reached
-stage "{{ object.stage_id.name }}"</field>
-<field name="email_from">{{ (user.email_formatted) }}</field>
-<field name="email_to">{{ ctx.get('email_to', '') }}</field>
-<field name="body_html" type="html">
-<div style="margin: 0px; padding: 0px;">
-<p style="margin: 0px; padding: 0px; font-size: 13px;">
-Hello,
-<br/><br/>
-The opportunity <strong>{{ object.name }}</strong> with customer
-<strong>{{ object.partner_id.name }}</strong>
-has reached the stage <strong>{{ object.stage_id.name }}</strong>.
-<br/><br/>
-<strong>Opportunity Details:</strong>
-<ul>
-<li>Expected Revenue: {{ format_amount(object.expected_revenue,
-object.company_id.currency_id) }}</li>
-<li>Probability: {{ object.probability }}%</li>
-<li>Salesperson: {{ object.user_id.name }}</li>
-<li>Team: {{ object.team_id.name }}</li>
-</ul>
-<br/>
-You can view the opportunity by clicking <a href="/web#id={{
-object.id }}&model=crm.lead&view_type=form">here</a>.
-<br/><br/>
-Thank you,
-<br/>
-{{ user.signature | safe }}
-</p>
-</div>
-</field>
-<field name="lang">{{ object.partner_id.lang }}</field>
-<field name="auto_delete" eval="True"/>
-</record>
+    <record id="email_template_crm_stage_notification"
+    model="mail.template">
+        <field name="name">CRM Stage Notification</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="subject">Opportunity "{{ object.name }}" has reached
+        stage "{{ object.stage_id.name }}"</field>
+        <field name="email_from">{{ (user.email_formatted) }}</field>
+        <field name="email_to">{{ ctx.get('email_to', '') }}</field>
+        <field name="body_html" type="html">
+            <div style="margin: 0px; padding: 0px;">
+            <p style="margin: 0px; padding: 0px; font-size: 13px;">
+            Hello,
+            <br/><br/>
+            The opportunity <strong>{{ object.name }}</strong> with customer
+            <strong>{{ object.partner_id.name }}</strong>
+            has reached the stage <strong>{{ object.stage_id.name }}</strong>.
+            <br/><br/>
+            <strong>Opportunity Details:</strong>
+            <ul>
+            <li>Expected Revenue: {{ format_amount(object.expected_revenue,
+            object.company_id.currency_id) }}</li>
+            <li>Probability: {{ object.probability }}%</li>
+            <li>Salesperson: {{ object.user_id.name }}</li>
+            <li>Team: {{ object.team_id.name }}</li>
+            </ul>
+            <br/>
+            You can view the opportunity by clicking <a href="/web#id={{object.id }}&amp;model=crm.lead&amp;view_type=form">here</a>.
+            <br/><br/>
+            Thank you,
+            <br/>
+            {{ user.signature | safe }}
+            </p>
+            </div>
+        </field>
+        <field name="lang">{{ object.partner_id.lang }}</field>
+        <field name="auto_delete" eval="True"/>
+    </record>
 </odoo>
