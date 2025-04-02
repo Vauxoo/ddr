@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-<record id="crm_stage_form_view_inherited" model="ir.ui.view">
-<field name="name">crm.stage.form.inherited</field>
-<field name="model">crm.stage</field>
-<field name="inherit_id" ref="crm.crm_stage_form"/>
-<field name="arch" type="xml">
-<xpath expr="//div[@name='button_box']" position="inside">
-<button name="action_view_notifications" type="object"
-class="oe_stat_button" icon="fa-envelope">
-<field name="notification_count" widget="statinfo"
-string="Notifications"/>
-</button>
-</xpath>
-</field>
-</record>
+    <record id="crm_stage_form_view_inherited" model="ir.ui.view">
+        <field name="name">crm.stage.form.inherited</field>
+        <field name="model">crm.stage</field>
+        <field name="inherit_id" ref="crm.crm_stage_form"/>
+        <field name="arch" type="xml">
+            <div class="oe_button_box" position="inside">
+                <button name="action_view_notifications" type="object"
+                class="oe_stat_button" icon="fa-envelope">
+                <field name="notification_count" widget="statinfo"
+                string="Notifications"/>
+                </button>
+            </div>
+        </field>
+    </record>
 </odoo>
