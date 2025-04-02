@@ -27,7 +27,7 @@ class CrmStage(models.Model):
 	
 	def _compute_notification_count(self):
 		for stage in self:
-		stage.notification_count = len(stage.notification_ids)
+			stage.notification_count = len(stage.notification_ids)
 	
 	def action_view_notifications(self):
 		self.ensure_one()
