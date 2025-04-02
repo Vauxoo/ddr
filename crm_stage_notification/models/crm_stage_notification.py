@@ -7,11 +7,8 @@ class CrmStageNotification(models.Model):
 	
 	name = fields.Char('Name', required=True)
 	stage_id = fields.Many2one('crm.stage', string='Stage', required=True,
-	help='When an opportunity reaches this stage,
-	a notification will be sent')
-	user_ids = fields.Many2many('res.users', string='Users to Notify',
-	help='Users who will receive the
-	notification')
+	help='When an opportunity reaches this stage,a notification will be sent')
+	user_ids = fields.Many2many('res.users', string='Users to Notify',help='Users who will receive the notification')
 	template_id = fields.Many2one('mail.template', string='Email Template',
 	domain=[('model', '=', 'crm.lead')],
 	default=lambda self:
