@@ -6,24 +6,17 @@ class CrmStageNotification(models.Model):
 	_description = 'CRM Stage Notification Configuration'
 	
 	name = fields.Char('Name', required=True)
-	stage_id = fields.Many2one('crm.stage', string='Stage', required=True,
-	help='When an opportunity reaches this stage,a notification will be sent')
+	stage_id = fields.Many2one('crm.stage', string='Stage', required=True,help='When an opportunity reaches this stage,a notification will be sent')
 	user_ids = fields.Many2many('res.users', string='Users to Notify',help='Users who will receive the notification')
-	template_id = fields.Many2one('mail.template', string='Email Template',
-	domain=[('model', '=', 'crm.lead')],
-	default=lambda self:
-	self.env.ref('crm_stage_notification.email_template_crm_stage_notification', False),
-	required=True)
+	template_id = fields.Many2one('mail.template', string='Email Template', domain=[('model', '=', 'crm.lead')], default=lambda self:self.env.ref('crm_stage_notification.email_template_crm_stage_notification', False),=True)
 	active = fields.Boolean(default=True)
 
 
 class CrmStage(models.Model):
 	_inherit = 'crm.stage'
 
-	notification_ids = fields.One2many('crm.stage.notification',
-	'stage_id', string='Notifications')
-	notification_count =
-	fields.Integer(compute='_compute_notification_count')
+	notification_ids = fields.One2many('crm.stage.notification', 'stage_id', string='Notifications')
+	notification_count = fields.Integer(compute='_compute_notification_count')
 	
 	def _compute_notification_count(self):
 		for stage in self:
