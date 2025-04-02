@@ -55,24 +55,23 @@ class CrmLead(models.Model):
 		# If stage has changed, check for notifications
 		if 'stage_id' in vals:
 			for lead in self:
-			self._check_and_send_stage_notification(lead)
-			return result
+				self._check_and_send_stage_notification(lead)
+				return result
 		def _check_and_send_stage_notification(self, lead):
 			if not lead.stage_id:
-			return
-		notifications = self.env['crm.stage.notification'].search([
-		('stage_id', '=', lead.stage_id.id),
-		('active', '=', True)
-		])
-		for notification in notifications:
-			if notification.user_ids:
-				for user in notification.user_ids:
-					# Send email to each user
-					notification.template_id.with_context(
-					lang=user.lang
-					).send_mail(
-					lead.id,
-					force_send=True,
-					email_values={'recipient_ids': [(6, 0,
-					[user.partner_id.id])]}
-					)
+				return
+			notifications = self.env['crm.stage.notification'].search([
+			('stage_id', '=', lead.stage_id.id),
+			('active', '=', True)
+			])
+			for notification in notifications:
+				if notification.user_ids:
+					for user in notification.user_ids:
+						# Send email to each user
+						notification.template_id.with_context(
+						lang=user.lang
+						).send_mail(
+						lead.id,
+						force_send=True,
+						email_values={'recipient_ids': [(6, 0,[user.partner_id.id])]}
+						)
