@@ -26,30 +26,45 @@ class CrmLead(models.Model):
     def _check_and_send_stage_notification(self, lead):
         """ 
         Check if there are any notifications configured for the lead's current stage
-        and send them to the appropriate users
+        and send them to the appropriate users, including the lead's vendor and assigned engineer
         """
-        # Skip if lead has no stage assigned
         if not lead.stage_id:
             return
-            
-        # Find all active notifications configured for this stage
+
         notifications = self.env['crm.stage.notification'].search([
-            ('stage_id', '=', lead.stage_id.id),  # Notification is for this stage
-            ('active', '=', True)                # Notification is active
+            ('stage_id', '=', lead.stage_id.id),
+            ('active', '=', True)
         ])
-        
-        # Process each found notification
+
         for notification in notifications:
-            # If notification has specific users assigned
-            if notification.user_ids:
-                # Send email to each user
-                for user in notification.user_ids:
-                    notification.template_id.with_context(
-                        lang=user.lang  # Use the user's preferred language
+            users_to_notify = set()
+
+            # Usuarios asignados manualmente a la notificación
+            for user in notification.user_ids:
+                if user:
+                    users_to_notify.add(user)
+
+            # Vendedor asignado
+            if lead.user_id:
+                users_to_notify.add(lead.user_id)
+
+            # Ingeniero asignado
+            ingeniero = getattr(lead, 'x_studio_ingeniero_asignado', False)
+            if ingeniero:
+                users_to_notify.add(ingeniero)
+
+            # Enviar correo usando la plantilla de esta notificación
+            template = notification.template_id
+            for user in users_to_notify:
+                if not user.partner_id:
+                    continue
+                if template:
+                    template.with_context(
+                        lang=user.lang
                     ).send_mail(
-                        lead.id,  # The lead record to use as email context
-                        force_send=True,  # Send immediately (don't queue)
+                        lead.id,
+                        force_send=True,
                         email_values={
-                            'recipient_ids': [(6, 0, [user.partner_id.id])]  # Set recipient
+                            'recipient_ids': [(6, 0, [user.partner_id.id])]
                         }
                     )
