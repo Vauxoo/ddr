@@ -16,17 +16,17 @@
             <p style="margin: 0px; padding: 0px; font-size: 13px;">
                 Hola,
                 <br/><br/>
-                La oportunidad <span style="font-weight:bold;" t-out="object.name or ''">Nombre de la oportunidad</span>
+                Te notificamos que el Proyecto <span style="font-weight:bold;" t-out="object.name or ''">Nombre de la oportunidad</span>
                 con el cliente <span style="font-weight:bold;" t-out="nombre_empresa or ''">Nombre del cliente</span>
-                ha llegado a la etapa <span style="font-weight:bold;" t-out="object.stage_id.name or ''">Nombre de la etapa</span>.
+                ha pasado a la etapa <span style="font-weight:bold;" t-out="object.stage_id.name or ''"><br/>Nombre de la etapa</span>.
                 <br/><br/>
-                <span style="font-weight:bold;">Detalles de la oportunidad:</span>
+                <!-- <span style="font-weight:bold;">Detalles de la oportunidad:</span>
                 <ul>
                     <li>Ingresos esperados: <t t-out="format_amount(object.expected_revenue, object.company_id.currency_id) or ''">$0.00</t></li>
                     <li>Probabilidad: <t t-out="object.probability or ''">0</t>%</li>
                     <li>Vendedor: <t t-out="object.user_id.name or ''">Vendedor</t></li>
                     <li>Equipo de ventas: <t t-out="object.team_id.name or ''">Equipo</t></li>
-                </ul>
+                </ul> -->
                 <br/>
                 <div style="margin: 16px 0px 16px 0px;">
                     <a t-att-href="'/web#id=' + str(object.id) + '&amp;model=crm.lead&amp;view_type=form'" 
