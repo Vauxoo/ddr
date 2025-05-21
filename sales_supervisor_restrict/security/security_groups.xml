@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Creación del nuevo grupo de seguridad 'Supervisores de Ventas' -->
-    <record id="group_sales_supervisor" model="res.groups">
-        <field name="name">Supervisores de Ventas DDR</field>
-        <field name="category_id" ref="base.module_category_sales_sales"/>
-        <field name="implied_ids" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
-        <field name="comment">Usuarios que pueden confirmar cotizaciones</field>
-    </record>
+    <data noupdate="1">
+        <!-- 1. Creación del grupo supervisor -->
+        <record id="group_sales_supervisor" model="res.groups">
+            <field name="name">Supervisores de Ventas DDR</field>
+            <field name="category_id" ref="base.module_category_sales_sales"/>
+            <field name="comment">Usuarios que pueden confirmar cotizaciones</field>
+        </record>
 
-    <!-- Añadir el grupo de Supervisores de Ventas como grupo implícito para el gerente de ventas -->
-    <record id="sales_team.group_sale_manager" model="res.groups">
-        <field name="implied_ids" eval="[(4, ref('sales_supervisor_restrict.group_sales_supervisor'))]"/>
-    </record>
+
+        <!-- 2. Actualización del grupo manager para incluir el grupo supervisor -->
+        <function model="res.groups" name="write" eval="[ref('sales_team.group_sale_manager'), {'implied_ids': [(4, ref('sales_supervisor_restrict.group_sales_supervisor'))]}]"/>
+    </data>
 </odoo>
