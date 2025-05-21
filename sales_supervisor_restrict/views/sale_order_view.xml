@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Hereda la vista de formulario de cotizaciones para modificar el botón de confirmación -->
+    <record id="view_order_form_inherit_restrict_confirm" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.restrict.confirm</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <!-- Encuentra el botón 'action_confirm' y añade atributos de grupos -->
+            <xpath expr="//button[@name='action_confirm']" position="attributes">
+                <attribute name="groups">sales_supervisor_restrict.group_sales_supervisor</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
