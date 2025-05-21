@@ -11,10 +11,10 @@
     'author': 'Tu Nombre',
     'website': 'https://www.tuempresa.com',
     'license': 'LGPL-3',
-    'depends': ['sale_management'],
+    'depends': ['sale_management','base', 'sale'],
     'data': [
         'security/security_groups.xml',
-        'security/ir.model.access.csv',
+        # 'security/ir.model.access.csv',
         'views/sale_order_view.xml',
     ],
     'installable': True,
