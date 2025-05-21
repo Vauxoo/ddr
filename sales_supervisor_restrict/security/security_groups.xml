@@ -2,7 +2,7 @@
 <odoo>
     <!-- Creación del nuevo grupo de seguridad 'Supervisores de Ventas' -->
     <record id="group_sales_supervisor" model="res.groups">
-        <field name="name">Supervisores de Ventas</field>
+        <field name="name">Supervisores de Ventas DDR</field>
         <field name="category_id" ref="base.module_category_sales_sales"/>
         <field name="implied_ids" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
         <field name="comment">Usuarios que pueden confirmar cotizaciones</field>
