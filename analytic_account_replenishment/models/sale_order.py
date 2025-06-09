@@ -2,7 +2,13 @@ from odoo import models, fields, api
 
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
-
+    
+    analytic_account_id = fields.Many2one(
+        'account.analytic.account',
+        string='Cuenta Analítica',
+        help='Proyecto asociado a la orden de compra'
+    )
+    
     @api.model
     def create(self, vals):
         """ Si viene de una oportunidad y tiene cuenta analítica, asignarla """
