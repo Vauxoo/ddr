@@ -18,31 +18,33 @@ class CrmLead(models.Model):
             lead.analytic_account_id = lead.project_id.analytic_account_id if lead.project_id else False
 
     def action_sale_quotations_new(self):
-        """Override para incluir cuenta analítica en nueva cotización"""
         if not self.partner_id:
             return self.env["ir.actions.actions"]._for_xml_id("sale_crm.crm_quotation_partner_action")
         else:
             action = self.action_new_quotation()
-            if self.project_id and self.project_id.analytic_account_id:
-                context = action.get('context', {})
-                context.update({
-                    'default_analytic_account_id': self.project_id.analytic_account_id.id,
-                    'default_project_id': self.project_id.id
-                })
-                action['context'] = context
+            context = action.get('context', {}).copy()
+            if self.analytic_account_id:
+                context['default_analytic_account_id'] = self.analytic_account_id.id
+            if self.project_id:
+                context['default_project_id'] = self.project_id.id
+            action['context'] = context
             return action
 
     def _prepare_sale_order_values(self, partner, company):
-        """Preparar valores de pedido de venta desde lead"""
         values = super()._prepare_sale_order_values(partner, company)
-        if self.project_id and self.project_id.analytic_account_id:
-            values.update({
-                'analytic_account_id': self.project_id.analytic_account_id.id,
-                'project_id': self.project_id.id
-            })
+        values.update({
+            'analytic_account_id': self.analytic_account_id.id if self.analytic_account_id else False,
+            'project_id': self.project_id.id if self.project_id else False,
+        })
         return values
 
-# Método alternativo si necesitas forzar la asignación
+    def _prepare_opportunity_quotation_context(self):
+        """Prepara el contexto para que la cotización reciba la cuenta analítica."""
+        self.ensure_one()
+        quotation_context = super()._prepare_opportunity_quotation_context()
+        if self.analytic_account_id:
+            quotation_context['default_analytic_account_id'] = self.analytic_account_id.id
+        return quotation_context
 
 
 class CrmLeadAlternative(models.Model):
