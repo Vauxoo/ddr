@@ -4,31 +4,25 @@ from odoo import models, fields, api
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
+    project_id = fields.Many2one(
+        'project.project', string='Proyecto Relacionado')
     analytic_account_id = fields.Many2one(
         'account.analytic.account',
         string='Cuenta Analítica',
-        help='Cuenta analítica asociada a la orden de venta'
+        required=True  # Hacer obligatorio si es necesario
     )
 
     @api.model
     def create(self, vals):
-        """ Triple garantía para asignar la cuenta analítica """
-        # Opción 1: Si viene directamente en los valores
-        if vals.get('analytic_account_id'):
-            return super(SaleOrder, self).create(vals)
-
-        # Opción 2: Buscar por opportunity_id
-        opportunity = None
-        if vals.get('opportunity_id'):
-            opportunity = self.env['crm.lead'].browse(vals['opportunity_id'])
-        elif vals.get('lead_id'):
-            opportunity = self.env['crm.lead'].browse(vals['lead_id'])
-
-        if opportunity and opportunity.project_id and opportunity.project_id.analytic_account_id:
-            vals['analytic_account_id'] = opportunity.project_id.analytic_account_id.id
-
-        # Opción 3: Buscar en el contexto por si acaso
+        """Garantizar que siempre tenga cuenta analítica si viene de un proyecto"""
+        # Obtener del contexto si está disponible
         if not vals.get('analytic_account_id') and self._context.get('default_analytic_account_id'):
             vals['analytic_account_id'] = self._context['default_analytic_account_id']
 
-        return super(SaleOrder, self).create(vals)
+        # Si viene de un proyecto, usar su cuenta analítica
+        if not vals.get('analytic_account_id') and vals.get('project_id'):
+            project = self.env['project.project'].browse(vals['project_id'])
+            if project.analytic_account_id:
+                vals['analytic_account_id'] = project.analytic_account_id.id
+
+        return super().create(vals)
