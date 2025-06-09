@@ -18,8 +18,8 @@
         <field name="inherit_id" ref="crm.crm_lead_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='tag_ids']" position="after">
-                <field name="project_id" attrs="{'invisible': [('type', '!=', 'opportunity')]}"/>
-                <field name="analytic_account_id" attrs="{'invisible': [('type', '!=', 'opportunity')]}" readonly="1"/>
+                <field name="project_id"/>
+                <field name="analytic_account_id"/>
             </xpath>
         </field>
     </record>
