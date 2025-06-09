@@ -3,6 +3,8 @@ from odoo import models, fields
 class CrmLead(models.Model):
     _inherit = 'crm.lead'
 
+    project_id = fields.Many2one('project.project', string='Proyecto')
+    
     def _prepare_sale_order_data(self, partner, company, team, user):
         """ Sobreescribe el método para incluir la cuenta analítica en la cotización """
         res = super(CrmLead, self)._prepare_sale_order_data(partner, company, team, user)
