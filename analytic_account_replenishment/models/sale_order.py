@@ -12,16 +12,23 @@ class SaleOrder(models.Model):
 
     @api.model
     def create(self, vals):
-        """ Refuerza la asignación de la cuenta analítica si viene de una oportunidad con proyecto """
-        # Buscar por opportunity_id o lead_id (depende de la versión)
-        opportunity = False
+        """ Triple garantía para asignar la cuenta analítica """
+        # Opción 1: Si viene directamente en los valores
+        if vals.get('analytic_account_id'):
+            return super(SaleOrder, self).create(vals)
+
+        # Opción 2: Buscar por opportunity_id
+        opportunity = None
         if vals.get('opportunity_id'):
             opportunity = self.env['crm.lead'].browse(vals['opportunity_id'])
         elif vals.get('lead_id'):
             opportunity = self.env['crm.lead'].browse(vals['lead_id'])
 
-        if opportunity and not vals.get('analytic_account_id'):
-            if opportunity.project_id and opportunity.project_id.analytic_account_id:
-                vals['analytic_account_id'] = opportunity.project_id.analytic_account_id.id
+        if opportunity and opportunity.project_id and opportunity.project_id.analytic_account_id:
+            vals['analytic_account_id'] = opportunity.project_id.analytic_account_id.id
+
+        # Opción 3: Buscar en el contexto por si acaso
+        if not vals.get('analytic_account_id') and self._context.get('default_analytic_account_id'):
+            vals['analytic_account_id'] = self._context['default_analytic_account_id']
 
         return super(SaleOrder, self).create(vals)
