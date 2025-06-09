@@ -8,13 +8,30 @@ class SaleOrder(models.Model):
 
     @api.model
     def create(self, vals):
-        """Override create para asegurar que se asigne la cuenta analítica"""
-        # Si viene del CRM Lead, asignar la cuenta analítica
-        if 'analytic_account_id' in vals and vals.get('analytic_account_id'):
-            # Asegurar que el proyecto también se asigne
-            if 'project_id' in vals:
-                pass  # Ya está en vals
-        return super().create(vals)
+        """Override create para asignar automáticamente la cuenta analítica desde el proyecto asociado a la oportunidad"""
+        # Si viene de una oportunidad (CRM Lead)
+        if vals.get('opportunity_id'):
+            opportunity = self.env['crm.lead'].browse(vals['opportunity_id'])
+
+            # Obtener el proyecto asociado a la oportunidad
+            if opportunity.project_id:
+                project = opportunity.project_id
+                vals['project_id'] = project.id
+
+                # Asignar la cuenta analítica del proyecto a la cotización
+                if project.analytic_account_id:
+                    vals['analytic_account_id'] = project.analytic_account_id.id
+
+        # Crear la cotización
+        order = super(SaleOrder, self).create(vals)
+
+        # Si se asignó una cuenta analítica, actualizar las líneas
+        if order.analytic_account_id:
+            order.order_line.write({
+                'analytic_distribution': {str(order.analytic_account_id.id): 100}
+            })
+
+        return order
 
     def write(self, vals):
         """Override write para mantener sincronización"""
@@ -24,6 +41,8 @@ class SaleOrder(models.Model):
         if 'project_id' in vals:
             for order in self:
                 if order.project_id and order.project_id.analytic_account_id:
+                    # Actualizar la cuenta analítica del pedido
+                    order.analytic_account_id = order.project_id.analytic_account_id
                     # Actualizar líneas de pedido con la cuenta analítica
                     order.order_line.write({
                         'analytic_distribution': {
@@ -40,11 +59,15 @@ class SaleOrderLine(models.Model):
     @api.model
     def create(self, vals):
         """Override create para asignar distribución analítica automáticamente"""
-        result = super().create(vals)
+        line = super().create(vals)
 
-        # Si el pedido tiene proyecto y cuenta analítica, asignarla a la línea
-        if result.order_id.project_id and result.order_id.project_id.analytic_account_id:
-            analytic_account_id = result.order_id.project_id.analytic_account_id.id
-            result.analytic_distribution = {str(analytic_account_id): 100}
+        # Si el pedido tiene cuenta analítica, asignarla a la línea
+        if line.order_id.analytic_account_id:
+            line.analytic_distribution = {
+                str(line.order_id.analytic_account_id.id): 100}
+        # Si no tiene cuenta analítica pero tiene proyecto, asignar la del proyecto
+        elif line.order_id.project_id and line.order_id.project_id.analytic_account_id:
+            line.analytic_distribution = {
+                str(line.order_id.project_id.analytic_account_id.id): 100}
 
-        return result
+        return line
