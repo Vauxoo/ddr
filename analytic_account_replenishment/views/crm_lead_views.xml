@@ -10,4 +10,28 @@
             </field>
         </field>
     </record>
+
+    <!-- Vista de formulario CRM Lead con Proyecto -->
+    <record id="crm_lead_form_project" model="ir.ui.view">
+        <field name="name">crm.lead.form.project</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='tag_ids']" position="after">
+                <field name="project_id" attrs="{'invisible': [('type', '!=', 'opportunity')]}"/>
+                <field name="analytic_account_id" attrs="{'invisible': [('type', '!=', 'opportunity')]}" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+    <!-- Botón alternativo para crear cotización con proyecto -->
+    <record id="action_create_quotation_with_project" model="ir.actions.server">
+        <field name="name">Crear Cotización con Proyecto</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="binding_model_id" ref="crm.model_crm_lead"/>
+        <field name="state">code</field>
+        <field name="code">
+if records:
+    action = records.create_quotation_with_project()
+        </field>
+    </record>
 </odoo>
