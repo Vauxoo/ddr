@@ -1,11 +1,13 @@
 <odoo>
-    <record id="view_orderpoint_form_inherit_analytic" model="ir.ui.view">
-        <field name="name">stock.warehouse.orderpoint.form.inherit.analytic</field>
+    <!-- Heredar la vista de árbol de Reglas de Reabastecimiento -->
+    <record id="view_orderpoint_tree_inherit_analytic" model="ir.ui.view">
+        <field name="name">stock.warehouse.orderpoint.tree.inherit.analytic</field>
         <field name="model">stock.warehouse.orderpoint</field>
-        <field name="inherit_id" ref="stock.view_warehouse_orderpoint_form"/>
+        <field name="inherit_id" ref="stock.view_warehouse_orderpoint_tree_editable"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='product_id']" position="after">
-                <field name="analytic_account_id"/>
+            <!-- Agregar el campo después de product_uom_name -->
+            <xpath expr="//field[@name='product_uom_name']" position="after">
+                <field name="analytic_account_id" optional="show"/>
             </xpath>
         </field>
     </record>
