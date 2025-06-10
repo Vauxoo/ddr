@@ -3,6 +3,12 @@ from odoo import models, fields, api
 class PurchaseOrder(models.Model):
     _inherit = 'purchase.order'
 
+    analytic_account_id = fields.Many2one(
+        'account.analytic.account',
+        string='Cuenta Analítica',
+        help='Proyecto asociado a la orden de compra'
+    )
+
     @api.model
     def create(self, vals):
         """ Asignar cuenta analítica desde el punto de pedido si existe """
