@@ -1,10 +1,10 @@
 <odoo>
+    <!-- Vista para purchase.order, añade campo analytic_account_ids en pestaña adicional -->
     <record id="view_purchase_order_form_inherit_analytic" model="ir.ui.view">
         <field name="name">purchase.order.form.inherit.analytic</field>
         <field name="model">purchase.order</field>
         <field name="inherit_id" ref="purchase.purchase_order_form"/>
         <field name="arch" type="xml">
-            <!-- Añadir el campo analytic_account_ids en la pestaña de información adicional -->
             <xpath expr="//notebook/page[2]" position="inside">
                 <group string="Analytic Accounts">
                     <field name="analytic_account_ids" widget="many2many_tags" options="{'no_create': True}"/>
@@ -13,13 +13,12 @@
         </field>
     </record>
 
-
+    <!-- Vista para purchase.order.line, añade columna analytic_distribution -->
     <record id="view_purchase_order_line_tree_inherit_analytic" model="ir.ui.view">
         <field name="name">purchase.order.line.tree.inherit.analytic</field>
         <field name="model">purchase.order.line</field>
         <field name="inherit_id" ref="purchase.purchase_order_line_tree"/>
         <field name="arch" type="xml">
-            <!-- Añadir la columna analytic_distribution -->
             <xpath expr="//field[@name='product_qty']" position="after">
                 <field name="analytic_distribution" widget="json"/>
             </xpath>
