@@ -17,3 +17,13 @@ class StockWarehouseOrderpoint(models.Model):
             if sale_order.analytic_account_id:
                 vals['analytic_account_id'] = sale_order.analytic_account_id.id
         return super(StockWarehouseOrderpoint, self).create(vals)
+
+    def write(self, vals):
+        """ Manejar actualización de cuenta analítica si se cambia la orden de venta """
+        result = super(StockWarehouseOrderpoint, self).write(vals)
+        if 'sale_id' in vals and not vals.get('analytic_account_id'):
+            for orderpoint in self:
+                sale_order = orderpoint.sale_id
+                if sale_order and sale_order.analytic_account_id:
+                    orderpoint.analytic_account_id = sale_order.analytic_account_id.id
+        return result
