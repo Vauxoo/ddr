@@ -65,23 +65,25 @@ class PurchaseOrderLine(models.Model):
         res = super(PurchaseOrderLine, self)._prepare_purchase_order_line(
             product_id, product_qty, product_uom, company_id, values, po)
 
-        # Obtener orderpoint de múltiples fuentes posibles
-        orderpoint = None
-        orderpoint_id = self.env.context.get(
-            'orderpoint_id') or values.get('orderpoint_id')
+        # Manejar caso cuando values es un objeto supplierinfo
+        if isinstance(values, dict):
+            # Obtener orderpoint de múltiples fuentes posibles
+            orderpoint = None
+            orderpoint_id = self.env.context.get(
+                'orderpoint_id') or values.get('orderpoint_id')
 
-        if orderpoint_id:
-            orderpoint = self.env['stock.warehouse.orderpoint'].browse(
-                orderpoint_id)
-        elif po.orderpoint_id:
-            orderpoint = po.orderpoint_id
+            if orderpoint_id:
+                orderpoint = self.env['stock.warehouse.orderpoint'].browse(
+                    orderpoint_id)
+            elif po.orderpoint_id:
+                orderpoint = po.orderpoint_id
 
-        # Asignar cuenta analítica si existe
-        if orderpoint and orderpoint.analytic_account_id:
-            res['analytic_distribution'] = {
-                orderpoint.analytic_account_id.id: 100}
-        elif po.analytic_account_id:
-            res['analytic_distribution'] = {po.analytic_account_id.id: 100}
+            # Asignar cuenta analítica si existe
+            if orderpoint and orderpoint.analytic_account_id:
+                res['analytic_distribution'] = {
+                    orderpoint.analytic_account_id.id: 100}
+            elif po.analytic_account_id:
+                res['analytic_distribution'] = {po.analytic_account_id.id: 100}
 
         return res
 
