@@ -44,11 +44,11 @@ class PurchaseOrderLine(models.Model):
         res = super(PurchaseOrderLine, self)._prepare_purchase_order_line(
             product_id, product_qty, product_uom, company_id, values, po)
         
-        orderpoint_id = self.env['stock.warehouse.orderpoint'].search([
-            ('product_id', '=', product_id),
-            ('location_id', '=', values.get('orderpoint_id').location_id.id)
-        ], limit=1)
+        # Verificar si viene de un orderpoint y obtener el analytic account
+        if self.env.context.get('orderpoint_id'):
+            orderpoint = self.env['stock.warehouse.orderpoint'].browse(
+                self.env.context.get('orderpoint_id'))
+            if orderpoint.analytic_account_id:
+                res['analytic_distribution'] = {orderpoint.analytic_account_id.id: 100}
         
-        if orderpoint_id and orderpoint_id.analytic_account_id:
-            res['analytic_distribution'] = {orderpoint_id.analytic_account_id.id: 100}
         return res
