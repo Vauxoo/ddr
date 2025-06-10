@@ -4,19 +4,24 @@
         <field name="model">purchase.order</field>
         <field name="inherit_id" ref="purchase.purchase_order_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='date_order']" position="after">
-                <field name="analytic_account_id"/>
+            <!-- Añadir el campo analytic_account_ids en la pestaña de información adicional -->
+            <xpath expr="//page[@string='Other Information']" position="inside">
+                <group string="Analytic Accounts">
+                    <field name="analytic_account_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                </group>
             </xpath>
         </field>
     </record>
+
 
     <record id="view_purchase_order_line_tree_inherit_analytic" model="ir.ui.view">
         <field name="name">purchase.order.line.tree.inherit.analytic</field>
         <field name="model">purchase.order.line</field>
         <field name="inherit_id" ref="purchase.purchase_order_line_tree"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='price_unit']" position="after">
-                <field name="analytic_distribution" invisible="1"/>
+            <!-- Añadir la columna analytic_distribution -->
+            <xpath expr="//field[@name='product_qty']" position="after">
+                <field name="analytic_distribution" widget="json"/>
             </xpath>
         </field>
     </record>
