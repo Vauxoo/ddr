@@ -28,22 +28,27 @@ class PurchaseOrder(models.Model):
                     order.analytic_account_id = orderpoint.analytic_account_id.id
         return res
 
+    @api.model
+    def _prepare_purchase_order(self, picking_type, company_id, origin, values):
+        res = super(PurchaseOrder, self)._prepare_purchase_order(picking_type, company_id, origin, values)
+        orderpoint_id = self.env['stock.warehouse.orderpoint'].search([('name', '=', origin)], limit=1)
+        if orderpoint_id and orderpoint_id.analytic_account_id:
+            res['analytic_account_id'] = orderpoint_id.analytic_account_id.id
+        return res
+
 class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'
-
+    
     @api.model
-    def create(self, vals):
-        """ Asignar distribución analítica al crear línea """
-        line = super(PurchaseOrderLine, self).create(vals)
-        if line.order_id.analytic_account_id:
-            line.analytic_distribution = {str(line.order_id.analytic_account_id.id): 100.0}
-        return line
-
-    def write(self, vals):
-        """ Actualizar distribución analítica al escribir """
-        result = super(PurchaseOrderLine, self).write(vals)
-        if 'order_id' in vals or 'analytic_distribution' not in vals:
-            for line in self:
-                if line.order_id.analytic_account_id:
-                    line.analytic_distribution = {str(line.order_id.analytic_account_id.id): 100.0}
-        return result
+    def _prepare_purchase_order_line(self, product_id, product_qty, product_uom, company_id, values, po):
+        res = super(PurchaseOrderLine, self)._prepare_purchase_order_line(
+            product_id, product_qty, product_uom, company_id, values, po)
+        
+        orderpoint_id = self.env['stock.warehouse.orderpoint'].search([
+            ('product_id', '=', product_id),
+            ('location_id', '=', values.get('orderpoint_id').location_id.id)
+        ], limit=1)
+        
+        if orderpoint_id and orderpoint_id.analytic_account_id:
+            res['analytic_distribution'] = {orderpoint_id.analytic_account_id.id: 100}
+        return res
