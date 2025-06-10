@@ -38,8 +38,8 @@ class PurchaseOrderLine(models.Model):
         if po.analytic_account_ids:
             analytic_account_id = po.analytic_account_ids[0].id
         else:
-            orderpoint_id = self.env.context.get('orderpoint_id') or values.get(
-                'orderpoint_id') if isinstance(values, dict) else False
+            orderpoint_id = self.env.context.get('orderpoint_id') or (
+                values.get('orderpoint_id') if isinstance(values, dict) else False)
             orderpoint = self.env['stock.warehouse.orderpoint'].browse(
                 orderpoint_id) if orderpoint_id else None
 
@@ -48,6 +48,7 @@ class PurchaseOrderLine(models.Model):
             else:
                 product = self.env['product.product'].browse(product_id)
                 orderpoints = self.env['stock.warehouse.orderpoint'].search([
+                    # <-- Usar product.id para evitar error
                     ('product_id', '=', product.id),
                     ('analytic_account_id', '!=', False)
                 ], limit=1)
@@ -70,6 +71,7 @@ class PurchaseOrderLine(models.Model):
                 }
             elif not line.analytic_distribution:
                 orderpoints = self.env['stock.warehouse.orderpoint'].search([
+                    # <-- Aquí también usar product_id.id
                     ('product_id', '=', line.product_id.id),
                     ('analytic_account_id', '!=', False)
                 ], limit=1)
