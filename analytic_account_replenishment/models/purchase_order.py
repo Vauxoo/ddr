@@ -17,7 +17,6 @@ class PurchaseOrder(models.Model):
         for order in self:
             accounts = set()
             for line in order.order_line:
-                # Se asume que analytic_distribution es un dict {analytic_account_id: percent}
                 if line.analytic_distribution:
                     accounts.update(line.analytic_distribution.keys())
             order.analytic_account_ids = [(6, 0, list(accounts))]
@@ -46,17 +45,18 @@ class PurchaseOrderLine(models.Model):
             if orderpoint and orderpoint.analytic_account_id:
                 analytic_account_id = orderpoint.analytic_account_id.id
             else:
-                product = self.env['product.product'].browse(product_id)
+                # Corrección aquí: usar product_id.id si es un objeto, o product_id si es un entero
+                product_id_value = product_id.id if hasattr(
+                    product_id, 'id') else product_id
                 orderpoints = self.env['stock.warehouse.orderpoint'].search([
-                    # <-- Usar product.id para evitar error
-                    ('product_id', '=', product.id),
+                    ('product_id', '=', product_id_value),
                     ('analytic_account_id', '!=', False)
                 ], limit=1)
                 if orderpoints:
                     analytic_account_id = orderpoints[0].analytic_account_id.id
 
         if analytic_account_id:
-            res['analytic_distribution'] = {analytic_account_id: 100}
+            res['analytic_distribution'] = {str(analytic_account_id): 100}
 
         return res
 
@@ -67,17 +67,16 @@ class PurchaseOrderLine(models.Model):
         for line in lines:
             if not line.analytic_distribution and line.order_id.analytic_account_ids:
                 line.analytic_distribution = {
-                    line.order_id.analytic_account_ids[0].id: 100
+                    str(line.order_id.analytic_account_ids[0].id): 100
                 }
-            elif not line.analytic_distribution:
+            elif not line.analytic_distribution and line.product_id:
                 orderpoints = self.env['stock.warehouse.orderpoint'].search([
-                    # <-- Aquí también usar product_id.id
                     ('product_id', '=', line.product_id.id),
                     ('analytic_account_id', '!=', False)
                 ], limit=1)
                 if orderpoints:
                     line.analytic_distribution = {
-                        orderpoints[0].analytic_account_id.id: 100
+                        str(orderpoints[0].analytic_account_id.id): 100
                     }
 
         return lines
