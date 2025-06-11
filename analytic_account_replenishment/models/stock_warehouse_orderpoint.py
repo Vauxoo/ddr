@@ -8,6 +8,11 @@ class StockWarehouseOrderpoint(models.Model):
         string='Cuenta Analítica',
         help='Proyecto asociado al reabastecimiento'
     )
+    sale_id = fields.Many2one(
+        'sale.order',
+        string='Orden de Venta relacionada',
+        help='Orden de venta que generó este reabastecimiento'
+    )
 
     @api.model
     def create(self, vals):
