@@ -1,6 +1,5 @@
 from odoo import models, fields, api
 
-
 class PurchaseOrder(models.Model):
     _inherit = 'purchase.order'
 
@@ -14,12 +13,28 @@ class PurchaseOrder(models.Model):
 
     @api.depends('order_line.analytic_distribution')
     def _compute_analytic_accounts(self):
+        """Calcula las cuentas analíticas usadas en las líneas del pedido"""
         for order in self:
             accounts = set()
             for line in order.order_line:
                 if line.analytic_distribution:
-                    accounts.update(line.analytic_distribution.keys())
+                    accounts.update(map(int, line.analytic_distribution.keys()))
             order.analytic_account_ids = [(6, 0, list(accounts))]
+
+    @api.model
+    def create(self, vals):
+        """Override create para asignar cuentas analíticas desde reglas de reabastecimiento"""
+        order = super(PurchaseOrder, self).create(vals)
+        
+        # Si hay líneas sin distribución analítica, buscar en reglas de reabastecimiento
+        lines_without_analytic = order.order_line.filtered(
+            lambda l: not l.analytic_distribution and l.product_id
+        )
+        
+        if lines_without_analytic:
+            lines_without_analytic._set_analytic_from_orderpoint()
+            
+        return order
 
 
 class PurchaseOrderLine(models.Model):
@@ -27,56 +42,61 @@ class PurchaseOrderLine(models.Model):
 
     analytic_distribution = fields.Json(string='Distribución Analítica')
 
+    def _set_analytic_from_orderpoint(self):
+        """Asigna cuenta analítica desde reglas de reabastecimiento para líneas sin distribución"""
+        for line in self:
+            if line.analytic_distribution or not line.product_id:
+                continue
+                
+            # Buscar reglas de reabastecimiento para el producto
+            orderpoint = self.env['stock.warehouse.orderpoint'].search([
+                ('product_id', '=', line.product_id.id),
+                ('analytic_account_id', '!=', False)
+            ], limit=1, order='id desc')  # Ordenamos por ID descendente para tomar la más reciente
+            
+            if orderpoint:
+                line.analytic_distribution = {
+                    str(orderpoint.analytic_account_id.id): 100
+                }
+
     @api.model
     def _prepare_purchase_order_line(self, product_id, product_qty, product_uom, company_id, values, po):
+        """Prepara línea de compra con cuenta analítica desde regla de reabastecimiento"""
         res = super()._prepare_purchase_order_line(
             product_id, product_qty, product_uom, company_id, values, po)
 
-        analytic_account_id = False
+        # Obtener ID del producto correctamente (puede ser objeto o ID)
+        product_id_value = product_id.id if hasattr(product_id, 'id') else product_id
+        
+        # Buscar regla de reabastecimiento para el producto
+        orderpoint = self.env['stock.warehouse.orderpoint'].search([
+            ('product_id', '=', product_id_value),
+            ('analytic_account_id', '!=', False)
+        ], limit=1, order='id desc')  # Tomamos la más reciente
 
-        if po.analytic_account_ids:
-            analytic_account_id = po.analytic_account_ids[0].id
-        else:
-            orderpoint_id = self.env.context.get('orderpoint_id') or (
-                values.get('orderpoint_id') if isinstance(values, dict) else False)
-            orderpoint = self.env['stock.warehouse.orderpoint'].browse(
-                orderpoint_id) if orderpoint_id else None
-
-            if orderpoint and orderpoint.analytic_account_id:
-                analytic_account_id = orderpoint.analytic_account_id.id
-            else:
-                # Corrección aquí: usar product_id.id si es un objeto, o product_id si es un entero
-                product_id_value = product_id.id if hasattr(
-                    product_id, 'id') else product_id
-                orderpoints = self.env['stock.warehouse.orderpoint'].search([
-                    ('product_id', '=', product_id_value),
-                    ('analytic_account_id', '!=', False)
-                ], limit=1)
-                if orderpoints:
-                    analytic_account_id = orderpoints[0].analytic_account_id.id
-
-        if analytic_account_id:
-            res['analytic_distribution'] = {str(analytic_account_id): 100}
+        if orderpoint:
+            res['analytic_distribution'] = {
+                str(orderpoint.analytic_account_id.id): 100
+            }
+        elif po.analytic_account_ids:
+            # Si no hay regla de reabastecimiento, usar la primera cuenta analítica del pedido
+            res['analytic_distribution'] = {
+                str(po.analytic_account_ids[0].id): 100
+            }
 
         return res
 
     @api.model_create_multi
     def create(self, vals_list):
+        """Override create para asignar cuentas analíticas desde reglas de reabastecimiento"""
         lines = super().create(vals_list)
-
-        for line in lines:
-            if not line.analytic_distribution and line.order_id.analytic_account_ids:
-                line.analytic_distribution = {
-                    str(line.order_id.analytic_account_ids[0].id): 100
-                }
-            elif not line.analytic_distribution and line.product_id:
-                orderpoints = self.env['stock.warehouse.orderpoint'].search([
-                    ('product_id', '=', line.product_id.id),
-                    ('analytic_account_id', '!=', False)
-                ], limit=1)
-                if orderpoints:
-                    line.analytic_distribution = {
-                        str(orderpoints[0].analytic_account_id.id): 100
-                    }
-
+        
+        # Filtrar líneas sin distribución analítica y con producto
+        lines_to_update = lines.filtered(
+            lambda l: not l.analytic_distribution and l.product_id
+        )
+        
+        if lines_to_update:
+            lines_to_update._set_analytic_from_orderpoint()
+            
         return lines
