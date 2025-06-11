@@ -6,6 +6,30 @@ class SaleOrder(models.Model):
 
     project_id = fields.Many2one('project.project', string='Proyecto')
 
+    def action_confirm(self):
+        """Override action_confirm para asignar cuenta analítica a reglas de reabastecimiento"""
+        res = super(SaleOrder, self).action_confirm()
+        
+        for order in self:
+            if not order.analytic_account_id:
+                continue
+                
+            # Buscar todas las reglas de reabastecimiento para los productos en las líneas de la orden
+            product_ids = order.order_line.mapped('product_id').ids
+            orderpoints = self.env['stock.warehouse.orderpoint'].search([
+                ('product_id', 'in', product_ids),
+                '|', ('analytic_account_id', '=', False),
+                     ('analytic_account_id', '!=', order.analytic_account_id.id)
+            ])
+            
+            if orderpoints:
+                orderpoints.write({
+                    'analytic_account_id': order.analytic_account_id.id,
+                    'sale_id': order.id  # Opcional: relacionar la regla con la orden de venta
+                })
+                
+        return res
+
     @api.model
     def create(self, vals):
         """Override create para asignar automáticamente la cuenta analítica desde el proyecto asociado a la oportunidad"""
