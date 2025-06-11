@@ -23,16 +23,17 @@ class PurchaseOrder(models.Model):
 
     @api.model
     def create(self, vals):
-        """Override create para asignar cuentas analíticas desde reglas de reabastecimiento"""
+        """Sobreescribe create para asignar cuentas analíticas desde reglas de reabastecimiento"""
         order = super(PurchaseOrder, self).create(vals)
         
-        # Si hay líneas sin distribución analítica, buscar en reglas de reabastecimiento
-        lines_without_analytic = order.order_line.filtered(
-            lambda l: not l.analytic_distribution and l.product_id
-        )
-        
-        if lines_without_analytic:
-            lines_without_analytic._set_analytic_from_orderpoint()
+        # Verificar si el pedido viene de un reabastecimiento
+        if order.origin and 'Reabastecimiento' in order.origin:  # Ajusta según cómo se identifiquen tus reabastecimientos
+            lines_without_analytic = order.order_line.filtered(
+                lambda l: not l.analytic_distribution and l.product_id
+            )
+            
+            if lines_without_analytic:
+                lines_without_analytic._set_analytic_from_orderpoint()
             
         return order
 
@@ -43,29 +44,19 @@ class PurchaseOrderLine(models.Model):
     analytic_distribution = fields.Json(string='Distribución Analítica')
 
     def _set_analytic_from_orderpoint(self):
-        """Versión optimizada para múltiples líneas"""
-        lines_with_product = self.filtered(lambda l: not l.analytic_distribution and l.product_id)
-        if not lines_with_product:
-            return
-
-        # Buscar todos los orderpoints necesarios en una sola consulta
-        product_ids = lines_with_product.mapped('product_id.id')
-        orderpoints = self.env['stock.warehouse.orderpoint'].search([
-            ('product_id', 'in', product_ids),
-            ('analytic_account_id', '!=', False)
-        ])
-
-        # Mapear {product_id: analytic_account_id} tomando el orderpoint más reciente
-        product_analytic_map = {
-            op.product_id.id: op.analytic_account_id.id
-            for op in orderpoints.sorted(key=lambda x: x.id, reverse=True)
-        }
-
-        # Asignar las cuentas
-        for line in lines_with_product:
-            analytic_id = product_analytic_map.get(line.product_id.id)
-            if analytic_id:
-                line.analytic_distribution = {str(analytic_id): 100}
+        """Asigna la cuenta analítica desde la regla de reabastecimiento"""
+        for line in self:
+            if line.analytic_distribution or not line.product_id:
+                continue
+                
+            # Buscar la regla de reabastecimiento más reciente para este producto
+            orderpoint = self.env['stock.warehouse.orderpoint'].search([
+                ('product_id', '=', line.product_id.id),
+                ('analytic_account_id', '!=', False)
+            ], limit=1, order='id desc')
+            
+            if orderpoint:
+                line.analytic_distribution = {str(orderpoint.analytic_account_id.id): 100}
 
     @api.model
     def _prepare_purchase_order_line(self, product_id, product_qty, product_uom, company_id, values, po):
@@ -73,38 +64,38 @@ class PurchaseOrderLine(models.Model):
         res = super()._prepare_purchase_order_line(
             product_id, product_qty, product_uom, company_id, values, po)
 
-        # Obtener ID del producto correctamente (puede ser objeto o ID)
-        product_id_value = product_id.id if hasattr(product_id, 'id') else product_id
-        
-        # Buscar regla de reabastecimiento para el producto
-        orderpoint = self.env['stock.warehouse.orderpoint'].search([
-            ('product_id', '=', product_id_value),
-            ('analytic_account_id', '!=', False)
-        ], limit=1, order='id desc')  # Tomamos la más reciente
+        # Verificar si el pedido viene de un reabastecimiento
+        if po.origin and 'Reabastecimiento' in po.origin:  # Ajusta según tu lógica
+            product_id_value = product_id.id if hasattr(product_id, 'id') else product_id
+            
+            orderpoint = self.env['stock.warehouse.orderpoint'].search([
+                ('product_id', '=', product_id_value),
+                ('analytic_account_id', '!=', False)
+            ], limit=1, order='id desc')
 
-        if orderpoint:
-            res['analytic_distribution'] = {
-                str(orderpoint.analytic_account_id.id): 100
-            }
-        elif po.analytic_account_ids:
-            # Si no hay regla de reabastecimiento, usar la primera cuenta analítica del pedido
-            res['analytic_distribution'] = {
-                str(po.analytic_account_ids[0].id): 100
-            }
+            if orderpoint:
+                res['analytic_distribution'] = {
+                    str(orderpoint.analytic_account_id.id): 100
+                }
 
         return res
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Override create para asignar cuentas analíticas desde reglas de reabastecimiento"""
+        """Sobreescribe create para asignar cuentas analíticas desde reglas de reabastecimiento"""
         lines = super().create(vals_list)
         
-        # Filtrar líneas sin distribución analítica y con producto
-        lines_to_update = lines.filtered(
-            lambda l: not l.analytic_distribution and l.product_id
-        )
-        
-        if lines_to_update:
-            lines_to_update._set_analytic_from_orderpoint()
+        # Verificar si el pedido padre viene de un reabastecimiento
+        purchase_orders = lines.mapped('order_id')
+        for order in purchase_orders:
+            if order.origin and 'Reabastecimiento' in order.origin:  # Ajusta según tu lógica
+                lines_to_update = lines.filtered(
+                    lambda l: l.order_id == order and 
+                    not l.analytic_distribution and 
+                    l.product_id
+                )
+                
+                if lines_to_update:
+                    lines_to_update._set_analytic_from_orderpoint()
             
         return lines
