@@ -43,21 +43,29 @@ class PurchaseOrderLine(models.Model):
     analytic_distribution = fields.Json(string='Distribución Analítica')
 
     def _set_analytic_from_orderpoint(self):
-        """Asigna cuenta analítica desde reglas de reabastecimiento para líneas sin distribución"""
-        for line in self:
-            if line.analytic_distribution or not line.product_id:
-                continue
-                
-            # Buscar reglas de reabastecimiento para el producto
-            orderpoint = self.env['stock.warehouse.orderpoint'].search([
-                ('product_id', '=', line.product_id.id),
-                ('analytic_account_id', '!=', False)
-            ], limit=1, order='id desc')  # Ordenamos por ID descendente para tomar la más reciente
-            
-            if orderpoint:
-                line.analytic_distribution = {
-                    str(orderpoint.analytic_account_id.id): 100
-                }
+        """Versión optimizada para múltiples líneas"""
+        lines_with_product = self.filtered(lambda l: not l.analytic_distribution and l.product_id)
+        if not lines_with_product:
+            return
+
+        # Buscar todos los orderpoints necesarios en una sola consulta
+        product_ids = lines_with_product.mapped('product_id.id')
+        orderpoints = self.env['stock.warehouse.orderpoint'].search([
+            ('product_id', 'in', product_ids),
+            ('analytic_account_id', '!=', False)
+        ])
+
+        # Mapear {product_id: analytic_account_id} tomando el orderpoint más reciente
+        product_analytic_map = {
+            op.product_id.id: op.analytic_account_id.id
+            for op in orderpoints.sorted(key=lambda x: x.id, reverse=True)
+        }
+
+        # Asignar las cuentas
+        for line in lines_with_product:
+            analytic_id = product_analytic_map.get(line.product_id.id)
+            if analytic_id:
+                line.analytic_distribution = {str(analytic_id): 100}
 
     @api.model
     def _prepare_purchase_order_line(self, product_id, product_qty, product_uom, company_id, values, po):
