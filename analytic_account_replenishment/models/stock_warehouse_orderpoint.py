@@ -1,5 +1,6 @@
 from odoo import models, fields, api
 
+
 class StockWarehouseOrderpoint(models.Model):
     _inherit = 'stock.warehouse.orderpoint'
 
@@ -32,3 +33,22 @@ class StockWarehouseOrderpoint(models.Model):
                 if sale_order and sale_order.analytic_account_id:
                     orderpoint.analytic_account_id = sale_order.analytic_account_id.id
         return result
+
+    def _force_sync_analytic_account(self):
+        """Forzar que el orderpoint tenga la cuenta analítica y la venta si es posible."""
+        for op in self:
+            # Si falta la cuenta analítica pero tiene venta relacionada
+            if not op.analytic_account_id and op.sale_id and op.sale_id.analytic_account_id:
+                op.analytic_account_id = op.sale_id.analytic_account_id.id
+            # Si falta la venta pero tiene cuenta analítica y la orden de venta puede deducirse
+            if not op.sale_id and op.analytic_account_id:
+                sale = self.env['sale.order'].search([
+                    ('analytic_account_id', '=', op.analytic_account_id.id)
+                ], limit=1)
+                if sale:
+                    op.sale_id = sale.id
+            # Log para depuración
+            if not op.analytic_account_id or not op.sale_id:
+                _logger = __import__('logging').getLogger(__name__)
+                _logger.warning(
+                    f"[DDR] Orderpoint {op.id} sin cuenta analítica o venta: analytic_account_id={op.analytic_account_id}, sale_id={op.sale_id}")

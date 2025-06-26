@@ -9,25 +9,25 @@ class SaleOrder(models.Model):
     def action_confirm(self):
         """Override action_confirm para asignar cuenta analítica a reglas de reabastecimiento"""
         res = super(SaleOrder, self).action_confirm()
-        
+
         for order in self:
             if not order.analytic_account_id:
                 continue
-                
+
             # Buscar todas las reglas de reabastecimiento para los productos en las líneas de la orden
             product_ids = order.order_line.mapped('product_id').ids
             orderpoints = self.env['stock.warehouse.orderpoint'].search([
-                ('product_id', 'in', product_ids),
-                '|', ('analytic_account_id', '=', False),
-                     ('analytic_account_id', '!=', order.analytic_account_id.id)
+                ('product_id', 'in', product_ids)
             ])
-            
-            if orderpoints:
-                orderpoints.write({
-                    'analytic_account_id': order.analytic_account_id.id,
-                    'sale_id': order.id  # Opcional: relacionar la regla con la orden de venta
-                })
-                
+
+            # Forzar sincronización de cuenta analítica y venta
+            orderpoints._force_sync_analytic_account()
+            # Asegurar que todos los orderpoints tengan la cuenta analítica y venta
+            orderpoints.write({
+                'analytic_account_id': order.analytic_account_id.id,
+                'sale_id': order.id  # Opcional: relacionar la regla con la orden de venta
+            })
+
         return res
 
     @api.model

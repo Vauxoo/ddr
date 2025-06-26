@@ -1,5 +1,6 @@
 from odoo import models, fields, api
 
+
 class PurchaseOrder(models.Model):
     _inherit = 'purchase.order'
 
@@ -18,7 +19,8 @@ class PurchaseOrder(models.Model):
             accounts = set()
             for line in order.order_line:
                 if line.analytic_distribution:
-                    accounts.update(map(int, line.analytic_distribution.keys()))
+                    accounts.update(
+                        map(int, line.analytic_distribution.keys()))
             order.analytic_account_ids = [(6, 0, list(accounts))]
 
     def _set_analytic_from_related_sale(self):
@@ -26,25 +28,37 @@ class PurchaseOrder(models.Model):
         for order in self:
             # Buscar reglas de reabastecimiento relacionadas con este pedido
             orderpoints = self.env['stock.warehouse.orderpoint'].search([
-                ('id', 'in', order.order_line.mapped('orderpoint_id').ids),
-                ('sale_id', '!=', False)
+                ('id', 'in', order.order_line.mapped('orderpoint_id').ids)
             ])
-            
+            # Forzar sincronización antes de asignar
+            orderpoints._force_sync_analytic_account()
+            orderpoints = orderpoints.filtered(
+                lambda op: op.sale_id and op.analytic_account_id)
             if not orderpoints:
                 continue
-                
+
             # Obtener cuentas analíticas de las órdenes de venta relacionadas
-            sale_analytic_accounts = orderpoints.mapped('sale_id.analytic_account_id')
-            
+            sale_analytic_accounts = orderpoints.mapped(
+                'sale_id.analytic_account_id')
+
             if not sale_analytic_accounts:
                 continue
-                
+
             # Asignar a las líneas sin distribución analítica
             for line in order.order_line.filtered(lambda l: not l.analytic_distribution):
-                if line.orderpoint_id and line.orderpoint_id.sale_id and line.orderpoint_id.sale_id.analytic_account_id:
+                op = line.orderpoint_id
+                if op and op.sale_id and op.sale_id.analytic_account_id:
                     line.analytic_distribution = {
-                        str(line.orderpoint_id.sale_id.analytic_account_id.id): 100
+                        str(op.sale_id.analytic_account_id.id): 100
                     }
+                elif op and op.analytic_account_id:
+                    line.analytic_distribution = {
+                        str(op.analytic_account_id.id): 100
+                    }
+                else:
+                    _logger = __import__('logging').getLogger(__name__)
+                    _logger.warning(
+                        f"[DDR] Línea de compra {line.id} sin cuenta analítica en orderpoint {op.id if op else 'N/A'}")
 
     @api.model
     def create(self, vals):
@@ -71,7 +85,7 @@ class PurchaseOrderLine(models.Model):
         for line in self:
             if line.analytic_distribution or not line.orderpoint_id or not line.orderpoint_id.sale_id:
                 continue
-                
+
             if line.orderpoint_id.sale_id.analytic_account_id:
                 line.analytic_distribution = {
                     str(line.orderpoint_id.sale_id.analytic_account_id.id): 100
