@@ -28,6 +28,33 @@ class SaleOrder(models.Model):
                 'sale_id': order.id  # Opcional: relacionar la regla con la orden de venta
             })
 
+            for line in order.order_line:
+                product = line.product_id
+                orderpoint = self.env['stock.warehouse.orderpoint'].search([
+                    ('product_id', '=', product.id)
+                ], limit=1)
+                if not orderpoint:
+                    # Crear el orderpoint si no existe
+                    orderpoint = self.env['stock.warehouse.orderpoint'].create({
+                        'product_id': product.id,
+                        'analytic_account_id': order.analytic_account_id.id,
+                        'sale_id': order.id,
+                        'product_min_qty': 0,
+                        'product_max_qty': 0,
+                        'qty_multiple': 1,
+                        'location_id': line.order_id.warehouse_id.lot_stock_id.id if line.order_id.warehouse_id else False,
+                        'warehouse_id': line.order_id.warehouse_id.id if line.order_id.warehouse_id else False,
+                    })
+                else:
+                    # Actualizar si falta algún dato
+                    vals = {}
+                    if not orderpoint.analytic_account_id:
+                        vals['analytic_account_id'] = order.analytic_account_id.id
+                    if not orderpoint.sale_id:
+                        vals['sale_id'] = order.id
+                    if vals:
+                        orderpoint.write(vals)
+
         return res
 
     @api.model
