@@ -26,5 +26,5 @@
               name="Notificaciones de Gastos"
               parent="hr_expense.menu_hr_expense_configuration"
               action="action_expenses_notification_settings"
-              sequence="99"/>
+              sequence="9"/>
 </odoo>
