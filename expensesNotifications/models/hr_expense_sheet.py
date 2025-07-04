@@ -131,20 +131,3 @@ class HrExpenseSheet(models.Model):
         except Exception:
             pass  # Fallar silenciosamente si hay problemas con notificaciones
         return res
-
-    @api.onchange('state_id')
-    def _onchange_state_id(self):
-        """Dynamically update the domain of city_id based on state_id."""
-        if self.state_id:
-            return {
-                'domain': {
-                    'city_id': [('state_id', '=', self.state_id.id)]
-                }
-            }
-        else:
-            self.city_id = False
-            return {
-                'domain': {
-                    'city_id': []
-                }
-            }
