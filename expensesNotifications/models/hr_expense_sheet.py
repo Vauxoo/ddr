@@ -43,7 +43,8 @@ class HrExpenseSheet(models.Model):
         mxn_currency = self.env['res.currency'].search(
             [('name', '=', 'MXN')], limit=1)
         for record in self:
-            record.currency_mxn_id = mxn_currency.id if mxn_currency else False
+            # CORRECCIÓN: Asignar el objeto completo, no solo el ID
+            record.currency_mxn_id = mxn_currency if mxn_currency else False
 
     @api.depends('total_amount', 'currency_id', 'accounting_date')
     def _compute_amount_mxn(self):
