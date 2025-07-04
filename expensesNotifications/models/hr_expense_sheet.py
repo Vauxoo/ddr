@@ -19,17 +19,11 @@ class HrExpenseSheet(models.Model):
         string="Moneda"
     )
 
-    # Simplificamos el campo currency_mxn_id para evitar problemas
-    currency_mxn_id = fields.Many2one(
-        'res.currency',
-        compute="_compute_currency_mxn_id",
-        store=False
-    )
-
-    amount_mxn = fields.Monetary(
+    # Eliminamos currency_mxn_id completamente y usamos Float
+    amount_mxn = fields.Float(
         string="Total en MXN",
         compute="_compute_amount_mxn",
-        currency_field='currency_mxn_id'
+        digits='Product Price'
     )
 
     def _get_default_currency(self):
@@ -38,18 +32,6 @@ class HrExpenseSheet(models.Model):
             return self.env['res.currency'].search([('name', '=', 'MXN')], limit=1)
         except:
             return self.env['res.currency']
-
-    @api.depends('company_id')
-    def _compute_currency_mxn_id(self):
-        """Obtiene la moneda MXN de forma segura"""
-        mxn_currency = self.env['res.currency'].search(
-            [('name', '=', 'MXN')], limit=1)
-        for record in self:
-            if mxn_currency and mxn_currency.exists():
-                record.currency_mxn_id = mxn_currency
-            else:
-                # Fallback: usar la moneda de la compañía
-                record.currency_mxn_id = record.company_id.currency_id if record.company_id else False
 
     @api.depends('total_amount', 'currency_id', 'accounting_date', 'company_id')
     def _compute_amount_mxn(self):
