@@ -13,67 +13,6 @@ class HrExpenseSheet(models.Model):
         'res.city',
         string="Ciudad"
     )
-    currency_id = fields.Many2one(
-        'res.currency',
-        default=lambda self: self._get_default_currency(),
-        string="Moneda"
-    )
-
-    # Eliminamos currency_mxn_id completamente y usamos Float
-    amount_mxn = fields.Float(
-        string="Total en MXN",
-        compute="_compute_amount_mxn",
-        digits='Product Price'
-    )
-
-    def _get_default_currency(self):
-        """Obtiene la moneda MXN por defecto de forma segura"""
-        try:
-            return self.env['res.currency'].search([('name', '=', 'MXN')], limit=1)
-        except:
-            return self.env['res.currency']
-
-    @api.depends('total_amount', 'currency_id', 'accounting_date', 'company_id')
-    def _compute_amount_mxn(self):
-        """Calcula el monto en MXN con validaciones mejoradas"""
-        for sheet in self:
-            try:
-                # Obtener moneda MXN
-                mxn_currency = self.env['res.currency'].search(
-                    [('name', '=', 'MXN')], limit=1)
-
-                # Validaciones básicas
-                if not mxn_currency or not sheet.currency_id or not sheet.total_amount:
-                    sheet.amount_mxn = 0.0
-                    continue
-
-                # Si ya está en MXN, no necesita conversión
-                if sheet.currency_id == mxn_currency:
-                    sheet.amount_mxn = sheet.total_amount
-                    continue
-
-                # Validar compañía
-                if not sheet.company_id:
-                    sheet.amount_mxn = 0.0
-                    continue
-
-                # Fecha de conversión
-                conversion_date = sheet.accounting_date or fields.Date.today()
-
-                # Realizar conversión
-                sheet.amount_mxn = sheet.currency_id._convert(
-                    sheet.total_amount,
-                    mxn_currency,
-                    sheet.company_id,
-                    conversion_date
-                )
-            except Exception as e:
-                # Log del error para debugging
-                import logging
-                _logger = logging.getLogger(__name__)
-                _logger.error(
-                    f"Error computing amount_mxn for sheet {sheet.id}: {str(e)}")
-                sheet.amount_mxn = 0.0
 
     def action_submit_expense_sheets(self):
         """Envía las hojas de gasto con notificaciones"""
