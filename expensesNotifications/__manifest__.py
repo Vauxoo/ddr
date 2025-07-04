@@ -1,5 +1,5 @@
 {
-    "name": "DDR - Personalización de Reportes de Gastos",
+    "name": "DDR - Notificaciones y Personalización de Gastos",
     "version": "1.0",
     "depends": ["hr_expense"],
     "author": "Santiago Alcalá",

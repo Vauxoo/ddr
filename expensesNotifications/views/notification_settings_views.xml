@@ -21,5 +21,8 @@
         <field name="target">current</field>
     </record>
 
-    <menuitem id="menu_expenses_notification_settings" name="Notificaciones de Gastos" parent="base.menu_config" action="action_expenses_notification_settings"/>
+    <!-- Mover el menú a Gastos > Configuración -->
+    <menuitem id="menu_expense_root" name="Gastos" parent="account.menu_finance" sequence="100"/>
+    <menuitem id="menu_expense_config" name="Configuración" parent="menu_expense_root" sequence="10"/>
+    <menuitem id="menu_expenses_notification_settings" name="Notificaciones de Gastos" parent="menu_expense_config" action="action_expenses_notification_settings" sequence="20"/>
 </odoo>
