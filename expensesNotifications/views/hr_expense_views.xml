@@ -6,7 +6,7 @@
         <field name="arch" type="xml">
             <xpath expr="//group[1]" position="inside">
                 <field name="state_id"/>
-                <field name="city_id"/>
+                <field name="city_id" domain="[]"/>
                 <field name="amount_mxn" readonly="1"/>
             </xpath>
         </field>
