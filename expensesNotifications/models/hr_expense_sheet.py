@@ -10,7 +10,10 @@ class HrExpenseSheet(models.Model):
         'res.city', string="Ciudad"
     )
     currency_id = fields.Many2one(
-        default=lambda self: self.env.ref('base.MXN')
+        'res.currency',
+        default=lambda self: self.env['res.currency'].search(
+            [('name', '=', 'MXN')], limit=1),
+        string="Moneda"
     )
 
     currency_mxn_id = fields.Many2one(
@@ -24,10 +27,12 @@ class HrExpenseSheet(models.Model):
 
     def _get_mxn_currency(self):
         for record in self:
-            record.currency_mxn_id = self.env.ref('base.MXN')
+            record.currency_mxn_id = self.env['res.currency'].search(
+                [('name', '=', 'MXN')], limit=1)
 
     def _compute_amount_mxn(self):
-        mxn_currency = self.env.ref('base.MXN')
+        mxn_currency = self.env['res.currency'].search(
+            [('name', '=', 'MXN')], limit=1)
         for sheet in self:
             sheet.amount_mxn = sheet.currency_id._convert(
                 sheet.total_amount,
