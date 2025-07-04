@@ -7,11 +7,17 @@ class ExpensesNotificationSettings(models.Model):
     _inherit = ['mail.thread']
 
     notify_manager_ids = fields.Many2many(
-        'res.users', string='Usuarios para notificación de aprobación')
+        'res.users',
+        'expenses_notify_manager_rel',  # nombre único de tabla de relación
+        string='Usuarios para notificación de aprobación')
     notify_approval_ids = fields.Many2many(
-        'res.users', string='Usuarios para notificación de aprobación final')
+        'res.users',
+        'expenses_notify_approval_rel',  # otro nombre único de tabla de relación
+        string='Usuarios para notificación de aprobación final')
     notify_accounting_ids = fields.Many2many(
-        'res.users', string='Usuarios para notificación de asientos contables')
+        'res.users',
+        'expenses_notify_accounting_rel',  # otro nombre único de tabla de relación
+        string='Usuarios para notificación de asientos contables')
 
     @api.model
     def get_default_settings(self):
