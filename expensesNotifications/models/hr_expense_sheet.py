@@ -7,11 +7,13 @@ class HrExpenseSheet(models.Model):
     state_id = fields.Many2one(
         'res.country.state',
         string="Entidad Federativa",
-        domain="[('country_id.code', '=', 'MX')]"
+        domain="[('country_id.code', '=', 'MX')]",
+        ondelete='set null'
     )
     city_id = fields.Many2one(
         'res.city',
-        string="Ciudad"
+        string="Ciudad",
+        ondelete='set null'
     )
 
     def action_submit_expense_sheets(self):
