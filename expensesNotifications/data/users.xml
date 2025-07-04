@@ -1,0 +1,14 @@
+<odoo>
+    <record id="view_expense_sheet_form_ddr" model="ir.ui.view">
+        <field name="name">hr.expense.sheet.form.ddr</field>
+        <field name="model">hr.expense.sheet</field>
+        <field name="inherit_id" ref="hr_expense.view_expense_sheet_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='group_expense']" position="inside">
+                <field name="state_id"/>
+                <field name="city_id"/>
+                <field name="amount_mxn" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
