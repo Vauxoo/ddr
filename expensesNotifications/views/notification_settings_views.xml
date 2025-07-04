@@ -22,5 +22,9 @@
     </record>
 
     <!-- Mover el menú a Gastos > Configuración usando el menú estándar de Gastos -->
-    <menuitem id="menu_expenses_notification_settings" name="Notificaciones de Gastos" parent="hr_expense.menu_hr_expense_configuration" action="action_expenses_notification_settings" sequence="99" groups="hr_expense.group_hr_expense_user,hr_expense.group_hr_expense_manager,base.group_system"/>
+    <!-- Opción 1: Menú en Ajustes -->
+    <menuitem id="menu_expenses_notification_settings" name="Notificaciones de Gastos" parent="base.menu_config" action="action_expenses_notification_settings" sequence="99"/>
+
+    <!-- Opción 2: Menú en Inventario (descomenta si prefieres esta ubicación) -->
+    <menuitem id="menu_expenses_notification_settings_inventory" name="Notificaciones de Gastos" parent="stock.menu_stock_config_settings" action="action_expenses_notification_settings" sequence="99"/>
 </odoo>
