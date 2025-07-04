@@ -19,11 +19,13 @@ class HrExpenseSheet(models.Model):
         string="Moneda"
     )
 
+    # Simplificamos el campo currency_mxn_id para evitar problemas
     currency_mxn_id = fields.Many2one(
         'res.currency',
-        compute="_get_mxn_currency",
+        compute="_compute_currency_mxn_id",
         store=False
     )
+
     amount_mxn = fields.Monetary(
         string="Total en MXN",
         compute="_compute_amount_mxn",
@@ -37,43 +39,58 @@ class HrExpenseSheet(models.Model):
         except:
             return self.env['res.currency']
 
-    @api.depends()
-    def _get_mxn_currency(self):
+    @api.depends('company_id')
+    def _compute_currency_mxn_id(self):
         """Obtiene la moneda MXN de forma segura"""
         mxn_currency = self.env['res.currency'].search(
             [('name', '=', 'MXN')], limit=1)
         for record in self:
-            # CORRECCIÓN: Asignar el objeto completo, no solo el ID
-            record.currency_mxn_id = mxn_currency if mxn_currency else False
+            if mxn_currency and mxn_currency.exists():
+                record.currency_mxn_id = mxn_currency
+            else:
+                # Fallback: usar la moneda de la compañía
+                record.currency_mxn_id = record.company_id.currency_id if record.company_id else False
 
-    @api.depends('total_amount', 'currency_id', 'accounting_date')
+    @api.depends('total_amount', 'currency_id', 'accounting_date', 'company_id')
     def _compute_amount_mxn(self):
-        """Calcula el monto en MXN con validaciones"""
-        mxn_currency = self.env['res.currency'].search(
-            [('name', '=', 'MXN')], limit=1)
-
+        """Calcula el monto en MXN con validaciones mejoradas"""
         for sheet in self:
             try:
-                if (mxn_currency and sheet.currency_id and
-                        sheet.total_amount and sheet.company_id):
+                # Obtener moneda MXN
+                mxn_currency = self.env['res.currency'].search(
+                    [('name', '=', 'MXN')], limit=1)
 
-                    # Validar que la moneda actual sea válida
-                    if not hasattr(sheet.currency_id, 'id') or not sheet.currency_id.id:
-                        sheet.amount_mxn = 0.0
-                        continue
-
-                    # Validar que la fecha sea válida
-                    conversion_date = sheet.accounting_date or fields.Date.today()
-
-                    sheet.amount_mxn = sheet.currency_id._convert(
-                        sheet.total_amount,
-                        mxn_currency,
-                        sheet.company_id,
-                        conversion_date
-                    )
-                else:
+                # Validaciones básicas
+                if not mxn_currency or not sheet.currency_id or not sheet.total_amount:
                     sheet.amount_mxn = 0.0
-            except Exception:
+                    continue
+
+                # Si ya está en MXN, no necesita conversión
+                if sheet.currency_id == mxn_currency:
+                    sheet.amount_mxn = sheet.total_amount
+                    continue
+
+                # Validar compañía
+                if not sheet.company_id:
+                    sheet.amount_mxn = 0.0
+                    continue
+
+                # Fecha de conversión
+                conversion_date = sheet.accounting_date or fields.Date.today()
+
+                # Realizar conversión
+                sheet.amount_mxn = sheet.currency_id._convert(
+                    sheet.total_amount,
+                    mxn_currency,
+                    sheet.company_id,
+                    conversion_date
+                )
+            except Exception as e:
+                # Log del error para debugging
+                import logging
+                _logger = logging.getLogger(__name__)
+                _logger.error(
+                    f"Error computing amount_mxn for sheet {sheet.id}: {str(e)}")
                 sheet.amount_mxn = 0.0
 
     def action_submit_expense_sheets(self):
