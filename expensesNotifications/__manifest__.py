@@ -5,6 +5,7 @@
     "author": "Santiago Alcalá",
     "website": "https://github.com/santiagoyeal",
     "data": [
+        "security/ir.model.access.csv",  # Agregado para incluir permisos
         "views/hr_expense_views.xml",
         "views/notification_settings_views.xml"
     ],
