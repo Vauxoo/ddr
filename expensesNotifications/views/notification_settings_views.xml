@@ -17,8 +17,8 @@
     <record id="action_expenses_notification_settings" model="ir.actions.act_window">
         <field name="name">Configuración de Notificaciones de Gastos</field>
         <field name="res_model">expenses.notification.settings</field>
-        <field name="view_mode">form</field>
-        <field name="view_id" ref="view_expenses_notification_settings_form"/>
+        <field name="view_mode">tree,form</field>
+        <!-- Se elimina view_id para que Odoo use la vista tree y luego form -->
         <field name="target">current</field>
     </record>
 
