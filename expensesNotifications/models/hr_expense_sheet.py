@@ -7,8 +7,7 @@ class HrExpenseSheet(models.Model):
     state_id = fields.Many2one(
         'res.country.state', string="Entidad Federativa")
     city_id = fields.Many2one(
-        'res.city', string="Ciudad",
-        domain="[('state_id', '=', state_id)]"
+        'res.city', string="Ciudad"
     )
     currency_id = fields.Many2one(
         default=lambda self: self.env.ref('base.MXN')
