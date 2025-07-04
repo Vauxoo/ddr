@@ -11,8 +11,7 @@ class HrExpenseSheet(models.Model):
     )
     city_id = fields.Many2one(
         'res.city',
-        string="Ciudad",
-        domain="[('state_id', '=', parent.state_id)]"
+        string="Ciudad"
     )
     currency_id = fields.Many2one(
         'res.currency',
