@@ -1,7 +1,4 @@
 from odoo import models, fields, api, _
-import logging
-
-_logger = logging.getLogger(__name__)
 
 
 class HrExpenseSheet(models.Model):
@@ -33,21 +30,13 @@ class HrExpenseSheet(models.Model):
             mxn_currency = self.env['res.currency'].search(
                 [('name', '=', 'MXN')], limit=1
             )
-            if not mxn_currency:
-                _logger.warning("MXN currency not found for record: %s", record.id)
             record.currency_mxn_id = mxn_currency or False
 
     def _compute_amount_mxn(self):
         mxn_currency = self.env['res.currency'].search(
             [('name', '=', 'MXN')], limit=1
         )
-        if not mxn_currency:
-            _logger.warning("MXN currency not found during amount computation.")
         for sheet in self:
-            if not sheet.currency_id:
-                _logger.warning("Currency ID is missing for sheet: %s", sheet.id)
-            if not mxn_currency:
-                _logger.warning("Skipping computation for sheet %s due to missing MXN currency.", sheet.id)
             sheet.amount_mxn = sheet.currency_id._convert(
                 sheet.total_amount,
                 mxn_currency,
