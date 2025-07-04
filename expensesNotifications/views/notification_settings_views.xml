@@ -1,4 +1,10 @@
 <odoo>
+    <!-- Definición del menú padre para configuración de Gastos -->
+    <menuitem id="menu_hr_expense_configuration"
+              name="Configuración de Gastos"
+              parent="hr_expense.menu_hr_expense_root"
+              sequence="10"/>
+
     <!-- Menú lateral clásico para configuración de notificaciones de gastos -->
     <record id="view_expenses_notification_settings_form" model="ir.ui.view">
         <field name="name">expenses.notification.settings.form</field>
@@ -24,7 +30,7 @@
 
     <menuitem id="menu_expenses_notification_settings"
               name="Notificaciones de Gastos"
-              parent="hr_expense.menu_hr_expense_configuration"
+              parent="menu_hr_expense_configuration"
               action="action_expenses_notification_settings"
               sequence="9"/>
 </odoo>
