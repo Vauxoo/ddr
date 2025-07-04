@@ -143,6 +143,7 @@ class HrExpenseSheet(models.Model):
                 }
             }
         else:
+            self.city_id = False
             return {
                 'domain': {
                     'city_id': []
