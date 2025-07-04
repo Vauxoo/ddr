@@ -20,7 +20,7 @@ class HrExpenseSheet(models.Model):
     )
 
     currency_mxn_id = fields.Many2one(
-        'res.currency', compute="_get_mxn_currency", store=False
+        'res.currency', compute="_get_mxn_currency", store=False, default=lambda self: self.env['res.currency'].search([('name', '=', 'MXN')], limit=1)
     )
     amount_mxn = fields.Monetary(
         string="Total en MXN",
@@ -33,6 +33,8 @@ class HrExpenseSheet(models.Model):
             mxn_currency = self.env['res.currency'].search(
                 [('name', '=', 'MXN')], limit=1
             )
+            if not mxn_currency:
+                _logger.warning("MXN currency not found for record: %s", record.id)
             record.currency_mxn_id = mxn_currency or False
 
     def _compute_amount_mxn(self):
@@ -40,24 +42,18 @@ class HrExpenseSheet(models.Model):
             [('name', '=', 'MXN')], limit=1
         )
         if not mxn_currency:
-            _logger.warning(
-                "MXN currency not found in the database. Cannot compute amount in MXN.")
-            for sheet in self:
-                sheet.amount_mxn = 0.0
-            return
-
+            _logger.warning("MXN currency not found during amount computation.")
         for sheet in self:
             if not sheet.currency_id:
-                _logger.warning(
-                    f"Currency not set for expense sheet {sheet.name}. Cannot compute amount in MXN.")
-                sheet.amount_mxn = 0.0
-            else:
-                sheet.amount_mxn = sheet.currency_id._convert(
-                    sheet.total_amount,
-                    mxn_currency,
-                    sheet.company_id,
-                    sheet.accounting_date or fields.Date.today()
-                )
+                _logger.warning("Currency ID is missing for sheet: %s", sheet.id)
+            if not mxn_currency:
+                _logger.warning("Skipping computation for sheet %s due to missing MXN currency.", sheet.id)
+            sheet.amount_mxn = sheet.currency_id._convert(
+                sheet.total_amount,
+                mxn_currency,
+                sheet.company_id,
+                sheet.accounting_date or fields.Date.today()
+            ) if mxn_currency and sheet.currency_id else 0.0
 
     def action_submit_expense_sheets(self):
         res = super().action_submit_expense_sheets()
