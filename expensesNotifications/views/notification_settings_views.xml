@@ -30,7 +30,7 @@
 
     <menuitem id="menu_expenses_notification_settings"
               name="Notificaciones de Gastos"
-              parent="hr_expense.menu_hr_expense_root"
+              parent=""
               action="action_expenses_notification_settings"
               sequence="9"/>
 </odoo>
