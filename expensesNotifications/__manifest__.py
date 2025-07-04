@@ -1,7 +1,7 @@
 {
     "name": "DDR - Personalización de Reportes de Gastos",
     "version": "1.0",
-    "depends": ["hr_expense", "base_address_city"],
+    "depends": ["hr_expense"],
     "author": "Santiago Alcalá",
     "website": "https://github.com/santiagoyeal",
     "data": [
