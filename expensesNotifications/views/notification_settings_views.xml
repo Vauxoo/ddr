@@ -24,7 +24,7 @@
 
     <menuitem id="menu_expenses_notification_settings"
               name="Notificaciones de Gastos"
-              parent="crm.crm_menu_config"
+              parent="hr_expense.menu_hr_expense_configuration"
               action="action_expenses_notification_settings"
               sequence="99"/>
 </odoo>
