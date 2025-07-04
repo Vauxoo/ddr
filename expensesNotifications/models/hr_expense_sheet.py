@@ -1,4 +1,7 @@
 from odoo import models, fields, api, _
+import logging
+
+_logger = logging.getLogger(__name__)
 
 
 class HrExpenseSheet(models.Model):
@@ -27,19 +30,34 @@ class HrExpenseSheet(models.Model):
 
     def _get_mxn_currency(self):
         for record in self:
-            record.currency_mxn_id = self.env['res.currency'].search(
-                [('name', '=', 'MXN')], limit=1)
+            mxn_currency = self.env['res.currency'].search(
+                [('name', '=', 'MXN')], limit=1
+            )
+            record.currency_mxn_id = mxn_currency or False
 
     def _compute_amount_mxn(self):
         mxn_currency = self.env['res.currency'].search(
-            [('name', '=', 'MXN')], limit=1)
+            [('name', '=', 'MXN')], limit=1
+        )
+        if not mxn_currency:
+            _logger.warning(
+                "MXN currency not found in the database. Cannot compute amount in MXN.")
+            for sheet in self:
+                sheet.amount_mxn = 0.0
+            return
+
         for sheet in self:
-            sheet.amount_mxn = sheet.currency_id._convert(
-                sheet.total_amount,
-                mxn_currency,
-                sheet.company_id,
-                sheet.accounting_date or fields.Date.today()
-            )
+            if not sheet.currency_id:
+                _logger.warning(
+                    f"Currency not set for expense sheet {sheet.name}. Cannot compute amount in MXN.")
+                sheet.amount_mxn = 0.0
+            else:
+                sheet.amount_mxn = sheet.currency_id._convert(
+                    sheet.total_amount,
+                    mxn_currency,
+                    sheet.company_id,
+                    sheet.accounting_date or fields.Date.today()
+                )
 
     def action_submit_expense_sheets(self):
         res = super().action_submit_expense_sheets()
