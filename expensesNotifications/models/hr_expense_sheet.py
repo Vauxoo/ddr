@@ -70,3 +70,20 @@ class HrExpenseSheet(models.Model):
         except Exception:
             pass  # Fallar silenciosamente si hay problemas con notificaciones
         return res
+
+    @api.model
+    def clean_orphaned_many2one(self):
+        """Limpia todos los campos Many2one huérfanos en hr.expense.sheet."""
+        sheets = self.search([])
+        for sheet in sheets:
+            for field in sheet._fields:
+                f = sheet._fields[field]
+                if f.type == 'many2one':
+                    val = getattr(sheet, field)
+                    if val and not val.exists():
+                        setattr(sheet, field, False)
+
+    @api.model
+    def init(self):
+        # Ejecuta la limpieza automáticamente al actualizar el módulo
+        self.clean_orphaned_many2one()
