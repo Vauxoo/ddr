@@ -26,6 +26,5 @@
               name="Notificaciones de Gastos"
               parent="crm.crm_menu_config"
               action="action_expenses_notification_settings"
-              sequence="99"
-              groups="hr_expense.group_hr_expense_manager"/>
+              sequence="99"/>
 </odoo>
