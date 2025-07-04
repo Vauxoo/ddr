@@ -31,6 +31,5 @@
     <menuitem id="menu_expenses_notification_settings"
               name="Notificaciones de Gastos"
               parent=""
-              action="action_expenses_notification_settings"
               sequence="9"/>
 </odoo>
