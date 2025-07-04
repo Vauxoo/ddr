@@ -88,8 +88,8 @@ class HrExpenseSheet(models.Model):
         # Ejecuta la limpieza automáticamente al actualizar el módulo
         self.clean_orphaned_many2one()
 
-    def read(self, fields=None, load='_classic_read'):
-        # Limpia campos Many2one huérfanos antes de leer
+    def action_clean_orphaned_many2one(self):
+        """Limpia todos los campos Many2one huérfanos en los registros seleccionados."""
         for sheet in self:
             for field in sheet._fields:
                 f = sheet._fields[field]
@@ -97,4 +97,3 @@ class HrExpenseSheet(models.Model):
                     val = getattr(sheet, field)
                     if val and not val.exists():
                         setattr(sheet, field, False)
-        return super().read(fields=fields, load=load)
