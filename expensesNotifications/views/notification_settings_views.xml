@@ -23,8 +23,8 @@
 
     <menuitem id="menu_expenses_notification_settings" 
               name="Notificaciones de Gastos" 
-              parent="base.menu_config" 
+              parent="menu_hr_expense_configuration" 
               action="action_expenses_notification_settings" 
               sequence="99"
-              groups="base.group_user"/>
+              groups="hr_expense.group_hr_expense_manager"/>
 </odoo>
