@@ -53,18 +53,18 @@ class CrmLead(models.Model):
             if ingeniero:
                 users_to_notify.add(ingeniero)
 
-            # Enviar correo usando la plantilla de esta notificación
+            # Obtener todos los partner_id válidos
+            partner_ids = [user.partner_id.id for user in users_to_notify if user.partner_id]
+
+            # Enviar correo usando la plantilla de esta notificación, solo si hay destinatarios
             template = notification.template_id
-            for user in users_to_notify:
-                if not user.partner_id:
-                    continue
-                if template:
-                    template.with_context(
-                        lang=user.lang
-                    ).send_mail(
-                        lead.id,
-                        force_send=True,
-                        email_values={
-                            'recipient_ids': [(6, 0, [user.partner_id.id])]
-                        }
-                    )
+            if template and partner_ids:
+                # Usar el idioma del primer usuario (o el del lead)
+                lang = users_to_notify and next(iter(users_to_notify)).lang or lead.env.user.lang
+                template.with_context(lang=lang).send_mail(
+                    lead.id,
+                    force_send=True,
+                    email_values={
+                        'recipient_ids': [(6, 0, partner_ids)]
+                    }
+                )
