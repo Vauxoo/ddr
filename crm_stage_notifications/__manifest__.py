@@ -1,6 +1,6 @@
 {
     'name': 'CRM Stage Notifications',
-    'version': '1.0',
+    'version': '1.1',
     'summary': 'Send email notifications when opportunities reach specificstages',
     'description': """
         This module allows configuring email notifications that are sent 
@@ -9,7 +9,7 @@ CRM pipeline.
     """,
     'category': 'Sales/CRM',
     'author': 'Santiago Alcalá',
-    'website': 'https://www.yourcompany.com',
+    'website': 'https://github.com/santiagoyeal',
     'depends': ['crm', 'mail'],
     'data': [
         'security/ir.model.access.csv',
