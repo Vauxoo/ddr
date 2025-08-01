@@ -1,6 +1,6 @@
 {
     'name': 'CRM Stage Notifications',
-    'version': '1.1',
+    'version': '1.0',
     'summary': 'Send email notifications when opportunities reach specificstages',
     'description': """
         This module allows configuring email notifications that are sent 
