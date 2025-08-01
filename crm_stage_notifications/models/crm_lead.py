@@ -68,3 +68,11 @@ class CrmLead(models.Model):
                         'recipient_ids': [(6, 0, partner_ids)]
                     }
                 )
+                # Registrar el mensaje en el chatter
+                message_body = template.body_html if template.body_html else template.body
+                lead.message_post(
+                    body=message_body,
+                    partner_ids=partner_ids,
+                    message_type='notification',
+                    subtype_xmlid='mail.mt_note'
+                )
