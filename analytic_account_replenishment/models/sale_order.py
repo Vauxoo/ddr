@@ -33,14 +33,15 @@ class SaleOrder(models.Model):
                 orderpoint = self.env['stock.warehouse.orderpoint'].search([
                     ('product_id', '=', product.id)
                 ], limit=1)
+                qty = line.product_uom_qty or 0
                 if not orderpoint:
-                    # Crear el orderpoint si no existe
+                    # Crear el orderpoint si no existe, usando la cantidad de la línea de venta
                     orderpoint = self.env['stock.warehouse.orderpoint'].create({
                         'product_id': product.id,
                         'analytic_account_id': order.analytic_account_id.id,
                         'sale_id': order.id,
-                        'product_min_qty': 0,
-                        'product_max_qty': 0,
+                        'product_min_qty': qty,
+                        'product_max_qty': qty,
                         'qty_multiple': 1,
                         'location_id': line.order_id.warehouse_id.lot_stock_id.id if line.order_id.warehouse_id else False,
                         'warehouse_id': line.order_id.warehouse_id.id if line.order_id.warehouse_id else False,
@@ -52,6 +53,10 @@ class SaleOrder(models.Model):
                         vals['analytic_account_id'] = order.analytic_account_id.id
                     if not orderpoint.sale_id:
                         vals['sale_id'] = order.id
+                    if not orderpoint.product_min_qty:
+                        vals['product_min_qty'] = qty
+                    if not orderpoint.product_max_qty:
+                        vals['product_max_qty'] = qty
                     if vals:
                         orderpoint.write(vals)
 

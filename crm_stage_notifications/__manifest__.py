@@ -9,7 +9,7 @@ CRM pipeline.
     """,
     'category': 'Sales/CRM',
     'author': 'Santiago Alcalá',
-    'website': 'https://www.yourcompany.com',
+    'website': 'https://github.com/santiagoyeal',
     'depends': ['crm', 'mail'],
     'data': [
         'security/ir.model.access.csv',
