@@ -79,15 +79,8 @@ class CrmLead(models.Model):
                     force_send=True,
                     email_values=email_values
                 )
-                # Mostrar en el chatter el asunto personalizado y el cuerpo de la plantilla, reemplazando variables básicas
-                message_body = template.body_html or template.body or ''
-                # Reemplazo manual de variables comunes
-                message_body = message_body.replace('${object.name}', opportunity_name)
-                message_body = message_body.replace('${object.partner_id.name}', client_name)
-                message_body = message_body.replace('${object.stage_id.name}', stage_name)
-                message_body = message_body.replace('${object.x_studio_numero_de_proyecto}', project_number)
-                # Mostrar el asunto personalizado arriba en negritas
-                chatter_message = f"<b>{custom_subject}</b><br/><br/>{message_body}"
+                # Mostrar solo el asunto personalizado en el chatter
+                chatter_message = f"<b>{custom_subject}</b>"
                 lead.message_post(
                     body=chatter_message,
                     partner_ids=partner_ids,
