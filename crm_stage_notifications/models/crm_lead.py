@@ -78,7 +78,7 @@ class CrmLead(models.Model):
                 if admin_email:
                     bcc_list.append(admin_email)
                 bcc_list.append('gbarrientos@soluciones4g.com')
-                email_values['email_bcc'] = ','.join(bcc_list)
+                email_values['bcc'] = ','.join(bcc_list)
                 template.with_context(lang=lang).send_mail(
                     lead.id,
                     force_send=True,
