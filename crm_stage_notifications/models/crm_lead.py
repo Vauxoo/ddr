@@ -65,7 +65,13 @@ class CrmLead(models.Model):
                 # Buscar el usuario Administrator
                 admin_user = self.env['res.users'].search([('login', '=', 'Administrator')], limit=1)
                 admin_email = admin_user.partner_id.email if admin_user and admin_user.partner_id and admin_user.partner_id.email else False
-                email_values = {'email_to': email_to}
+                # Construir el nuevo subject
+                stage_name = lead.stage_id.name or ''
+                project_number = getattr(lead, 'x_studio_numero_de_proyecto', '')
+                client_name = lead.partner_id.name if lead.partner_id else ''
+                opportunity_name = lead.name or ''
+                custom_subject = f"{stage_name} {project_number} {client_name} {opportunity_name}".strip()
+                email_values = {'email_to': email_to, 'subject': custom_subject}
                 if admin_email:
                     email_values['email_bcc'] = admin_email
                 template.with_context(lang=lang).send_mail(
