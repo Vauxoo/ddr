@@ -69,9 +69,15 @@ class CrmLead(models.Model):
                 stage_name = lead.stage_id.name or ''
                 # Si project_id es Many2one, usar su nombre; si es char, usar el valor directo
                 project_number = lead.project_id.name if hasattr(lead, 'project_id') and getattr(lead, 'project_id') and hasattr(getattr(lead, 'project_id'), 'name') else (getattr(lead, 'project_id', '') or '')
-                client_name = lead.partner_id.name if lead.partner_id else ''
+                # Usar el nombre de la empresa (parent_id) si existe, si no el del contacto
+                if lead.partner_id and lead.partner_id.parent_id:
+                    client_name = lead.partner_id.parent_id.name
+                elif lead.partner_id:
+                    client_name = lead.partner_id.name
+                else:
+                    client_name = ''
                 opportunity_name = lead.name or ''
-                custom_subject = f"{stage_name} {project_number} {client_name} {opportunity_name}".strip()
+                custom_subject = f"({stage_name}) {project_number} {client_name} {opportunity_name}".strip()
                 email_values = {'email_to': email_to, 'subject': custom_subject}
                 template.with_context(lang=lang).send_mail(
                     lead.id,
