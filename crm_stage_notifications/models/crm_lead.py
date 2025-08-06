@@ -79,10 +79,10 @@ class CrmLead(models.Model):
                     force_send=True,
                     email_values=email_values
                 )
-                # Mostrar solo el asunto personalizado en el chatter
-                chatter_message = f"<b>{custom_subject}</b>"
+                # Restaurar: mostrar el cuerpo de la plantilla como antes
+                message_body = template.body_html or template.body or ''
                 lead.message_post(
-                    body=chatter_message,
+                    body=message_body,
                     partner_ids=partner_ids,
                     message_type='notification',
                     subtype_xmlid='mail.mt_note'
