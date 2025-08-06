@@ -62,15 +62,24 @@ class CrmLead(models.Model):
                 lang = users_to_notify and next(iter(users_to_notify)).lang or lead.env.user.lang
                 # Obtener los emails de los partners
                 email_to = ','.join([user.partner_id.email for user in users_to_notify if user.partner_id and user.partner_id.email])
+                # Buscar el usuario Administrator
+                admin_user = self.env['res.users'].search([('login', '=', 'Administrator')], limit=1)
+                admin_email = admin_user.partner_id.email if admin_user and admin_user.partner_id and admin_user.partner_id.email else False
+                # Construir el nuevo subject usando project_id
+                stage_name = lead.stage_id.name or ''
+                # Si project_id es Many2one, usar su nombre; si es char, usar el valor directo
+                project_number = lead.project_id.name if hasattr(lead, 'project_id') and getattr(lead, 'project_id') and hasattr(getattr(lead, 'project_id'), 'name') else (getattr(lead, 'project_id', '') or '')
+                client_name = lead.partner_id.name if lead.partner_id else ''
+                opportunity_name = lead.name or ''
+                custom_subject = f"{stage_name} {project_number} {client_name} {opportunity_name}".strip()
+                email_values = {'email_to': email_to, 'subject': custom_subject}
                 template.with_context(lang=lang).send_mail(
                     lead.id,
                     force_send=True,
-                    email_values={
-                        'email_to': email_to
-                    }
+                    email_values=email_values
                 )
-                # Registrar el mensaje en el chatter con el cuerpo renderizado de la plantilla
-                message_body = template.render_template(template.body_html or template.body, 'crm.lead', lead.id)
+                # Restaurar: mostrar el cuerpo de la plantilla como antes
+                message_body = template.body_html or template.body or ''
                 lead.message_post(
                     body=message_body,
                     partner_ids=partner_ids,
