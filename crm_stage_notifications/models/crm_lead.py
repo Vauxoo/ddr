@@ -69,8 +69,8 @@ class CrmLead(models.Model):
                         'email_to': email_to
                     }
                 )
-                # Registrar el mensaje en el chatter
-                message_body = template.body_html if template.body_html else template.body
+                # Registrar el mensaje en el chatter con el cuerpo renderizado de la plantilla
+                message_body = template.render_template(template.body_html or template.body, 'crm.lead', lead.id)
                 lead.message_post(
                     body=message_body,
                     partner_ids=partner_ids,
