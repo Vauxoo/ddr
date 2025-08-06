@@ -65,9 +65,10 @@ class CrmLead(models.Model):
                 # Buscar el usuario Administrator
                 admin_user = self.env['res.users'].search([('login', '=', 'Administrator')], limit=1)
                 admin_email = admin_user.partner_id.email if admin_user and admin_user.partner_id and admin_user.partner_id.email else False
-                # Construir el nuevo subject
+                # Construir el nuevo subject usando project_id
                 stage_name = lead.stage_id.name or ''
-                project_number = getattr(lead, 'x_studio_numero_de_proyecto', '')
+                # Si project_id es Many2one, usar su nombre; si es char, usar el valor directo
+                project_number = lead.project_id.name if hasattr(lead, 'project_id') and getattr(lead, 'project_id') and hasattr(getattr(lead, 'project_id'), 'name') else (getattr(lead, 'project_id', '') or '')
                 client_name = lead.partner_id.name if lead.partner_id else ''
                 opportunity_name = lead.name or ''
                 custom_subject = f"{stage_name} {project_number} {client_name} {opportunity_name}".strip()
