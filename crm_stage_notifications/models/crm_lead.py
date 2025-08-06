@@ -59,13 +59,14 @@ class CrmLead(models.Model):
             # Enviar correo usando la plantilla de esta notificación, solo si hay destinatarios
             template = notification.template_id
             if template and partner_ids:
-                # Usar el idioma del primer usuario (o el del lead)
                 lang = users_to_notify and next(iter(users_to_notify)).lang or lead.env.user.lang
+                # Obtener los emails de los partners
+                email_to = ','.join([user.partner_id.email for user in users_to_notify if user.partner_id and user.partner_id.email])
                 template.with_context(lang=lang).send_mail(
                     lead.id,
                     force_send=True,
                     email_values={
-                        'recipient_ids': [(6, 0, partner_ids)]
+                        'email_to': email_to
                     }
                 )
                 # Registrar el mensaje en el chatter
