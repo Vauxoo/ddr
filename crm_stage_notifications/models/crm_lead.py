@@ -85,10 +85,9 @@ class CrmLead(models.Model):
                     email_values=email_values
                 )
                 # Restaurar: mostrar el cuerpo de la plantilla como antes
-                message_body = template.body_html or template.body or ''
-                lead.message_post(
-                    body=message_body,
-                    partner_ids=partner_ids,
-                    message_type='notification',
-                    subtype_xmlid='mail.mt_note'
-                )
+                # lead.message_post(
+                #     body=message_body,
+                #     partner_ids=partner_ids,
+                #     message_type='notification',
+                #     subtype_xmlid='mail.mt_note'
+                # )
