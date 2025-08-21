@@ -3,13 +3,13 @@
         <record id="mail_template_notify_owner" model="mail.template">
             <field name="name">Notificación de cambio de estado de aprobador</field>
             <field name="model_id" ref="approvals.model_approval_request"/>
-            <field name="subject">Aprobador ${ctx.get('approver_name', '')} actualizó su estado</field>
-            <field name="email_to">${object.request_owner_id.email}</field>
-            <field name="body_html"><![CDATA[
+            <field name="subject">Aprobador {{ ctx.get('approver_name', '') }} actualizó su estado</field>
+            <field name="email_to">{{ object.request_owner_id.email }}</field>
+            <field name="body_html" type="html"><![CDATA[
                 <div style="font-family: Arial, sans-serif;">
                     <h2 style="color:#2E86C1;">Notificación de cambio de estado de aprobador</h2>
-                    <p>Estimado/a <t t-esc="object.request_owner_id.name"/>,</p>
-                    <p>El aprobador <b><t t-esc="ctx.get('approver_name', '')"/></b> ha cambiado su estado a <b><t t-esc="ctx.get('approver_status', '')"/></b> en la solicitud <b><t t-esc="object.name"/></b>.</p>
+                    <p>Estimado/a {{ object.request_owner_id.name }},</p>
+                    <p>El aprobador <b>{{ ctx.get('approver_name', '') }}</b> ha cambiado su estado a <b>{{ ctx.get('approver_status', '') }}</b> en la solicitud <b>{{ object.name }}</b>.</p>
                     <hr/>
                     <h4>Resumen de aprobadores:</h4>
                     <table style="border-collapse: collapse; width: 100%;">
@@ -17,12 +17,12 @@
                             <th style="border:1px solid #ddd; padding:8px;">Aprobador</th>
                             <th style="border:1px solid #ddd; padding:8px;">Estado</th>
                         </tr>
-                        <t t-foreach="ctx.get('approvers', [])" t-as="approver">
+                        {% for approver in ctx.get('approvers', []) %}
                         <tr>
-                            <td style="border:1px solid #ddd; padding:8px;"><t t-esc="approver.user_id.name"/></td>
-                            <td style="border:1px solid #ddd; padding:8px;"><t t-esc="approver.status"/></td>
+                            <td style="border:1px solid #ddd; padding:8px;">{{ approver.user_id.name }}</td>
+                            <td style="border:1px solid #ddd; padding:8px;">{{ approver.status }}</td>
                         </tr>
-                        </t>
+                        {% endfor %}
                     </table>
                     <p style="margin-top:20px; color:#888;">Este correo es una notificación automática. No responda a este mensaje.</p>
                 </div>
