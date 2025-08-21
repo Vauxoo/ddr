@@ -7,14 +7,14 @@ class ApprovalApprover(models.Model):
     def write(self, vals):
         res = super(ApprovalApprover, self).write(vals)
         if 'status' in vals:
-            for approver in self:
-                request = approver.request_id
+            # Agrupar por request_id
+            requests = self.mapped('request_id')
+            for request in requests:
                 owner = request.request_owner_id
                 if owner and owner.email:
                     template = self.env.ref('approval_notify_owner.mail_template_notify_owner')
+                    # Mandar un solo correo por request
                     template.with_context(
-                        approver_name=approver.user_id.name,
-                        approver_status=approver.status,
                         request=request,
                         approvers=request.approver_ids
                     ).send_mail(request.id, force_send=True)
