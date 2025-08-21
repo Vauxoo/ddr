@@ -3,13 +3,13 @@
         <record id="mail_template_notify_owner" model="mail.template">
             <field name="name">Notificación de cambio de estado de aprobador</field>
             <field name="model_id" ref="approvals.model_approval_request"/>
-            <field name="subject">Aprobador ${ctx.get('approver_name', '')} actualizó su estado</field>
+            <field name="subject">Se actualizó el estado de un aprobador en ${object.name}</field>
             <field name="email_to">${object.request_owner_id.email}</field>
-            <field name="body_html"><![CDATA[
+            <field name="body_html" type="html"><![CDATA[
                 <div style="font-family: Arial, sans-serif;">
                     <h2 style="color:#2E86C1;">Notificación de cambio de estado de aprobador</h2>
                     <p>Estimado/a ${object.request_owner_id.name},</p>
-                    <p>El aprobador <b>${ctx.get('approver_name', '')}</b> ha cambiado su estado a <b>${ctx.get('approver_status', '')}</b> en la solicitud <b>${object.name}</b>.</p>
+                    <p>Se ha actualizado el estado de un aprobador en la solicitud <b>${object.name}</b>.</p>
                     <hr/>
                     <h4>Resumen de aprobadores:</h4>
                     <table style="border-collapse: collapse; width: 100%;">
@@ -17,7 +17,7 @@
                             <th style="border:1px solid #ddd; padding:8px;">Aprobador</th>
                             <th style="border:1px solid #ddd; padding:8px;">Estado</th>
                         </tr>
-                        % for approver in ctx.get('approvers', []) or []:
+                        % for approver in object.approver_ids:
                         <tr>
                             <td style="border:1px solid #ddd; padding:8px;">${approver.user_id.name}</td>
                             <td style="border:1px solid #ddd; padding:8px;">${approver.status}</td>
