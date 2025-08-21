@@ -4,7 +4,6 @@ from odoo import models, api
 class ApprovalApprover(models.Model):
     _inherit = 'approval.approver'
 
-    @api.multi
     def write(self, vals):
         res = super(ApprovalApprover, self).write(vals)
         if 'status' in vals:
