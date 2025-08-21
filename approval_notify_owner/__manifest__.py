@@ -5,7 +5,7 @@
     'category': 'Approvals',
     'summary': 'Notifica al propietario cuando un aprobador cambia el estado',
     'author': 'Santiago Alcalá',
-    'website': 'https://github.com/santiagoyeal,
+    'website': 'https://github.com/santiagoyeal',
     'depends': ['approvals'],
     'data': [
         'data/mail_template.xml',
