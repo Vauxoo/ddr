@@ -4,7 +4,7 @@
             <field name="name">Notificación de cambio de estado de aprobador</field>
             <field name="model_id" ref="approvals.model_approval_request"/>
             <field name="subject">Notificación: Su solicitud de aprobación actualizó su estado</field>
-            <field name="email_to">${object.request_owner_id.email}</field>
+            <field name="email_to">{{ object.request_owner_id and object.request_owner_id.email or '' }}</field>
             <field name="body_html"><![CDATA[
                 <div style="font-family: Arial, sans-serif;">
                     <h2 style="margin: 0px 0px 8px; font-size: 21px; line-height: 1.2; font-weight: 500; color: #2e86c1;">Notificación de cambio de estado de aprobador</h2>
