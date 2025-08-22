@@ -3,7 +3,7 @@
         <record id="mail_template_notify_owner" model="mail.template">
             <field name="name">Notificación de cambio de estado de aprobador</field>
             <field name="model_id" ref="approvals.model_approval_request"/>
-            <field name="subject">Aprobador ${ctx.get('approver_name', '')} actualizó su estado</field>
+            <field name="subject">Notificación: Su solicitud de aprobación actualizó su estado</field>
             <field name="email_to">${object.request_owner_id.email}</field>
             <field name="body_html"><![CDATA[
                 <div style="font-family: Arial, sans-serif;">
