@@ -1,3 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_crm_stage_notification_user,crm.stage.notification.user,model_crm_stage_notification,sales_team.group_sale_salesman,1,0,0,0
-access_crm_stage_notification_manager,crm.stage.notification.manager,model_crm_stage_notification,sales_team.group_sale_manager,1,1,1,1
